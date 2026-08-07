@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneClick Zone | Premium Online Store</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Sans Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-glow: rgba(16, 185, 129, 0.25);
+            --bg-forest: #04100b;
+            --bg-deep-green: #020806;
+            --text-emerald: #34d399;
+        }
+
+        body {
+            font-family: 'Google Sans', sans-serif; 
+            background-color: var(--bg-deep-green);
+        }
+
+        /* Glassmorphism panel configurations */
+        .glass-panel {
+            background: rgba(4, 16, 11, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(16, 185, 129, 0.12);
+        }
+
+        .glass-card {
+            background: rgba(6, 22, 15, 0.45);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(16, 185, 129, 0.08);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(16, 185, 129, 0.4);
+            box-shadow: 0 20px 40px -15px rgba(4, 120, 87, 0.4);
+        }
+
+        /* Smooth Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(4, 16, 11, 0.3);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 999px;
+        }
+
+        /* Animation configuration for adding items to dynamic shopping cart */
+        .cart-flyer {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #020806;
+            font-weight: 700;
+            font-size: 0.75rem;
+            padding: 6px 14px;
+            border-radius: 999px;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.4);
+            transition: transform 0.85s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.85s ease-in, filter 0.85s ease;
+        }
+
+        @keyframes cart-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        .pulse-active {
+            animation: cart-pulse 0.4s ease-in-out;
+        }
+
+        /* Image Lightbox Transitions */
+        @keyframes zoom-in {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .animate-zoom-in {
+            animation: zoom-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* ============================================================
+           MOTION LAYER: page entrance, scroll reveals, ambient motion
+           ============================================================ */
+
+        html { scroll-behavior: smooth; }
+
+        /* Whole-page soft entrance */
+        body {
+            animation: page-fade-in 0.7s ease both;
+        }
+        @keyframes page-fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Ambient floating glow blobs behind everything */
+        .ambient-blob {
+            position: fixed;
+            border-radius: 999px;
+            filter: blur(80px);
+            opacity: 0.18;
+            pointer-events: none;
+            z-index: 0;
+            background: radial-gradient(circle, var(--primary), transparent 70%);
+            will-change: transform;
+        }
+        .blob-a { width: 480px; height: 480px; top: -140px; left: -120px; animation: float-a 22s ease-in-out infinite; }
+        .blob-b { width: 380px; height: 380px; bottom: -100px; right: -80px; animation: float-b 26s ease-in-out infinite; }
+        .blob-c { width: 300px; height: 300px; top: 45%; left: 60%; animation: float-c 30s ease-in-out infinite; opacity: 0.12; }
+        @keyframes float-a {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(60px, 80px) scale(1.15); }
+        }
+        @keyframes float-b {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-70px, -50px) scale(1.1); }
+        }
+        @keyframes float-c {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-40px, 60px); }
+        }
+        nav, main, footer { position: relative; z-index: 1; }
+
+        /* Scroll-triggered reveal (JS toggles .in-view) */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px) scale(0.98);
+            transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.in-view {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        /* Staggered entrance for grid children */
+        #product-grid > *:nth-child(8n+1),  #staffs-grid > *:nth-child(8n+1)  { transition-delay: 0.02s; }
+        #product-grid > *:nth-child(8n+2),  #staffs-grid > *:nth-child(8n+2)  { transition-delay: 0.08s; }
+        #product-grid > *:nth-child(8n+3),  #staffs-grid > *:nth-child(8n+3)  { transition-delay: 0.14s; }
+        #product-grid > *:nth-child(8n+4),  #staffs-grid > *:nth-child(8n+4)  { transition-delay: 0.20s; }
+        #product-grid > *:nth-child(8n+5) { transition-delay: 0.26s; }
+        #product-grid > *:nth-child(8n+6) { transition-delay: 0.32s; }
+        #product-grid > *:nth-child(8n+7) { transition-delay: 0.38s; }
+        #product-grid > *:nth-child(8n+8) { transition-delay: 0.44s; }
+        #reviews-container > *:nth-child(3n+1) { transition-delay: 0.05s; }
+        #reviews-container > *:nth-child(3n+2) { transition-delay: 0.15s; }
+        #reviews-container > *:nth-child(3n+3) { transition-delay: 0.25s; }
+
+        /* Shine sweep across product cards on hover */
+        .shine-sweep { position: relative; }
+        .shine-sweep::before {
+            content: "";
+            position: absolute;
+            top: 0; left: -75%;
+            width: 50%; height: 100%;
+            background: linear-gradient(115deg, transparent, rgba(16,185,129,0.16), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.75s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: none;
+            z-index: 5;
+        }
+        .shine-sweep:hover::before { left: 130%; }
+
+        /* Logo breathing glow */
+        .logo-glow {
+            animation: logo-breathe 3.5s ease-in-out infinite;
+        }
+        @keyframes logo-breathe {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.35); }
+            50% { box-shadow: 0 0 0 8px rgba(16,185,129,0); }
+        }
+
+        /* Nav link sliding underline */
+        .nav-link { position: relative; padding-bottom: 4px; }
+        .nav-link::after {
+            content: "";
+            position: absolute;
+            left: 50%; bottom: 0;
+            width: 0%; height: 2px;
+            background: linear-gradient(90deg, var(--primary), #6ee7b7);
+            transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), left 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            border-radius: 2px;
+        }
+        .nav-link:hover::after { width: 100%; left: 0%; }
+        .nav-link.nav-active::after { width: 100%; left: 0%; }
+        .nav-link.nav-active { color: var(--text-emerald) !important; }
+
+        /* Animated gradient text shimmer for hero heading */
+        .gradient-shimmer {
+            background-size: 200% auto;
+            animation: shimmer-move 5s linear infinite;
+        }
+        @keyframes shimmer-move {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        /* Section transitions on switching views */
+        .section-enter {
+            animation: section-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes section-in {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Category pill press feedback */
+        .category-pill { transform: scale(1); }
+        .category-pill:active { transform: scale(0.93); }
+        .pill-bounce { animation: pill-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        @keyframes pill-pop {
+            0% { transform: scale(0.9); }
+            60% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+
+        /* Button ripple effect */
+        .ripple-wrap { position: relative; overflow: hidden; }
+        .ripple-span {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.45);
+            transform: scale(0);
+            animation: ripple-grow 0.6s ease-out;
+            pointer-events: none;
+        }
+        @keyframes ripple-grow {
+            to { transform: scale(2.8); opacity: 0; }
+        }
+
+        /* Cart badge bump */
+        .badge-bump { animation: badge-bump-kf 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        @keyframes badge-bump-kf {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.5); }
+            100% { transform: scale(1); }
+        }
+
+        /* Cart drawer backdrop */
+        .drawer-backdrop {
+            transition: opacity 0.3s ease;
+        }
+
+        /* Star rating hover pop (review modal) */
+        .review-star-btn { transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease; display: inline-block; }
+        .review-star-btn:hover { transform: scale(1.3) rotate(-8deg); }
+
+        /* Back-to-top button */
+        #back-to-top {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 9998;
+            opacity: 0;
+            transform: translateY(16px) scale(0.9);
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #back-to-top.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        #back-to-top:hover { transform: translateY(-4px) scale(1.05); }
+
+        /* Modal entrance polish already uses animate-zoom-in; add backdrop fade */
+        .backdrop-fade { animation: backdrop-fade-kf 0.3s ease both; }
+        @keyframes backdrop-fade-kf {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Subtle lift + glow intensify already exists on .glass-card:hover; add icon float in empty states */
+        .float-icon { animation: float-icon-kf 2.4s ease-in-out infinite; display: inline-block; }
+        @keyframes float-icon-kf {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        /* Respect users who prefer reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-200 min-h-screen flex flex-col justify-between custom-scrollbar overflow-x-hidden">
+
+    <!-- Ambient motion background -->
+    <div class="ambient-blob blob-a"></div>
+    <div class="ambient-blob blob-b"></div>
+    <div class="ambient-blob blob-c"></div>
+
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[10000] flex flex-col gap-3"></div>
+
+    <!-- Back to top -->
+    <button id="back-to-top" onclick="window.scrollTo({top:0, behavior:'smooth'})" class="w-11 h-11 rounded-full bg-emerald-600 hover:bg-emerald-500 text-[#020806] shadow-xl shadow-emerald-500/30 flex items-center justify-center cursor-pointer" aria-label="Back to top">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+        </svg>
+    </button>
+
+    <!-- Navigation Header -->
+    <nav class="sticky top-0 z-50 glass-panel border-b border-emerald-950/40 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center overflow-hidden shadow-lg shadow-emerald-500/25 logo-glow">
+                <img src="images/playstore.png" alt="Logo" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/40/04100b/10b981?text=OCZ'">
+            </div>
+            <span class="text-lg font-bold tracking-widest text-emerald-400">OneClick Zone</span>
+        </div>
+        
+        <div class="hidden md:flex space-x-8 text-sm uppercase font-medium tracking-wider">
+            <button onclick="switchSection('shop')" class="nav-link text-emerald-400 hover:text-emerald-300 transition duration-300 cursor-pointer">All Products</button>
+            <button onclick="switchSection('staffs')" class="nav-link text-gray-400 hover:text-emerald-400 transition duration-300 cursor-pointer">Our Team</button>
+            <button onclick="switchSection('profile')" class="nav-link text-gray-400 hover:text-emerald-400 transition duration-300 cursor-pointer">Profile</button>
+            <button onclick="switchSection('rating')" class="nav-link text-gray-400 hover:text-emerald-400 transition duration-300 cursor-pointer">Ratings</button>
+            <button onclick="switchSection('contact')" class="nav-link text-gray-400 hover:text-emerald-400 transition duration-300 cursor-pointer">Checkout & Help</button>
+        </div>
+
+        <div class="flex items-center space-x-5">
+            <!-- Navbar Cart Widget with Flying Target Anchor -->
+            <button id="cart-button-nav" onclick="toggleCartDrawer()" class="relative p-2.5 bg-emerald-950/40 hover:bg-emerald-900/30 border border-emerald-800/30 rounded-xl transition cursor-pointer flex items-center justify-center">
+                <span id="cart-count" class="absolute -top-1.5 -right-1.5 bg-emerald-500 text-[#020806] text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold shadow-md shadow-emerald-500/20">0</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto w-full px-6 py-10 flex-grow">
+
+        <!-- 1. Shop & Categories Section -->
+        <section id="shop-section" class="section-view block space-y-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-emerald-950/30">
+                <div>
+                    <h1 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-400 via-teal-200 to-emerald-400 bg-clip-text text-transparent gradient-shimmer reveal in-view">Premium Apparel Collection</h1>
+                    <p class="text-sm text-emerald-500/80 mt-1 reveal in-view" style="transition-delay:0.1s">Glow up your tiny trendsetters with sustainable, organic children's clothing</p>
+                </div>
+                <!-- Interactive Categories Filter Pills -->
+                <div class="flex items-center space-x-2 overflow-x-auto pb-2 md:pb-0 custom-scrollbar">
+                    <button onclick="filterCategory('all', this)" class="category-pill ripple-wrap px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition bg-emerald-500 text-black shadow-lg shadow-emerald-500/20">All</button>
+                    <button onclick="filterCategory('baby dress', this)" class="category-pill ripple-wrap px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition bg-emerald-950/40 border border-emerald-800/30 text-emerald-400 hover:border-emerald-500">Baby Dress</button>
+                    <button onclick="filterCategory('frocks', this)" class="category-pill ripple-wrap px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition bg-emerald-950/40 border border-emerald-800/30 text-emerald-400 hover:border-emerald-500">Frocks</button>
+                    <button onclick="filterCategory('shirt', this)" class="category-pill ripple-wrap px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition bg-emerald-950/40 border border-emerald-800/30 text-emerald-400 hover:border-emerald-500">Shirts</button>
+                    <button onclick="filterCategory('tshirt', this)" class="category-pill ripple-wrap px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition bg-emerald-950/40 border border-emerald-800/30 text-emerald-400 hover:border-emerald-500">T-Shirts</button>
+                </div>
+            </div>
+
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                
+                <!-- Product Card 1 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="1" data-name="Floral Summer Frock" data-category="frocks" data-price="1200" data-rating="4.8">
+                    <div onclick="openImagePreview(1)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <!-- Hover View Magnifier Overlay -->
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Floral Summer Frock.png" alt="Floral Summer Frock" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.8</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">frocks</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Floral Summer Frock</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">1200 ৳</span></div>
+                            <button onclick="addProductToCart(1, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 2 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="2" data-name="Classic Denim Shirt" data-category="shirt" data-price="1500" data-rating="4.5">
+                    <div onclick="openImagePreview(2)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Classic Denim Shirt.png" alt="Classic Denim Shirt" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.5</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">shirt</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Classic Denim Shirt</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">1500 ৳</span></div>
+                            <button onclick="addProductToCart(2, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 3 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="3" data-name="Pastel Cotton Onesie" data-category="baby dress" data-price="850" data-rating="4.9">
+                    <div onclick="openImagePreview(3)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Pastel Cotton Onesie.png" alt="Pastel Cotton Onesie" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.9</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">baby dress</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Pastel Cotton Onesie</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">850 ৳</span></div>
+                            <button onclick="addProductToCart(3, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 4 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="4" data-name="Striped Casual Tee" data-category="tshirt" data-price="650" data-rating="4.3">
+                    <div onclick="openImagePreview(4)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Striped Casual Tee.png" alt="Striped Casual Tee" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.3</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">tshirt</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Striped Casual Tee</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">650 ৳</span></div>
+                            <button onclick="addProductToCart(4, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 5 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="5" data-name="Princess Tutu Dress" data-category="frocks" data-price="2200" data-rating="5.0">
+                    <div onclick="openImagePreview(5)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Princess Tutu Dress.png" alt="Princess Tutu Dress" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 5.0</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">frocks</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Princess Tutu Dress</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">2200 ৳</span></div>
+                            <button onclick="addProductToCart(5, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 6 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="6" data-name="Linen Button-Up" data-category="shirt" data-price="1600" data-rating="4.6">
+                    <div onclick="openImagePreview(6)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Linen Button-Up.png" alt="Linen Button-Up" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.6</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">shirt</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Linen Button-Up</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">1600 ৳</span></div>
+                            <button onclick="addProductToCart(6, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 7 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="7" data-name="Organic Knit Romper" data-category="baby dress" data-price="1100" data-rating="4.7">
+                    <div onclick="openImagePreview(7)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Organic Knit Romper.png" alt="Organic Knit Romper" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.7</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">baby dress</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Organic Knit Romper</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">1100 ৳</span></div>
+                            <button onclick="addProductToCart(7, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 8 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="8" data-name="Graphic Urban Tee" data-category="tshirt" data-price="700" data-rating="4.4">
+                    <div onclick="openImagePreview(8)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Graphic Urban Tee.png" alt="Graphic Urban Tee" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.4</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">tshirt</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Graphic Urban Tee</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">700 ৳</span></div>
+                            <button onclick="addProductToCart(8, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 9 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="9" data-name="Vintage Lace Frock" data-category="frocks" data-price="1950" data-rating="4.8">
+                    <div onclick="openImagePreview(9)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Vintage Lace Frock.png" alt="Vintage Lace Frock" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.8</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">frocks</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Vintage Lace Frock</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">1950 ৳</span></div>
+                            <button onclick="addProductToCart(9, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 10 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="10" data-name="Plaid Flannel Shirt" data-category="shirt" data-price="1400" data-rating="4.2">
+                    <div onclick="openImagePreview(10)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Plaid Flannel Shirt.png" alt="Plaid Flannel Shirt" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.2</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">shirt</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Plaid Flannel Shirt</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">1400 ৳</span></div>
+                            <button onclick="addProductToCart(10, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 11 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="11" data-name="Cozy Fleece Sleepsuit" data-category="baby dress" data-price="1350" data-rating="4.9">
+                    <div onclick="openImagePreview(11)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Cozy Fleece Sleepsuit.png" alt="Cozy Fleece Sleepsuit" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.9</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">baby dress</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Cozy Fleece Sleepsuit</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">1350 ৳</span></div>
+                            <button onclick="addProductToCart(11, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 12 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="12" data-name="Minimalist Pocket Tee" data-category="tshirt" data-price="600" data-rating="4.1">
+                    <div onclick="openImagePreview(12)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Minimalist Pocket Tee.png" alt="Minimalist Pocket Tee" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.1</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">tshirt</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Minimalist Pocket Tee</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">600 ৳</span></div>
+                            <button onclick="addProductToCart(12, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 13 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="13" data-name="Boho Tiered Frock" data-category="frocks" data-price="1750" data-rating="4.6">
+                    <div onclick="openImagePreview(13)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Boho Tiered Frock.png" alt="Boho Tiered Frock" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.6</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">frocks</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Boho Tiered Frock</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">1750 ৳</span></div>
+                            <button onclick="addProductToCart(13, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 14 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="14" data-name="Oxford Formal Shirt" data-category="shirt" data-price="1800" data-rating="4.7">
+                    <div onclick="openImagePreview(14)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Oxford Formal Shirt.png" alt="Oxford Formal Shirt" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.7</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">shirt</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Oxford Formal Shirt</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">1800 ৳</span></div>
+                            <button onclick="addProductToCart(14, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 15 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="15" data-name="Soft Muslin Swaddle Set" data-category="baby dress" data-price="950" data-rating="4.8">
+                    <div onclick="openImagePreview(15)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Soft Muslin Swaddle Set.png" alt="Soft Muslin Swaddle Set" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.8</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">baby dress</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Soft Muslin Swaddle Set</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">950 ৳</span></div>
+                            <button onclick="addProductToCart(15, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 16 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="16" data-name="Tie-Dye Vibrant Tee" data-category="tshirt" data-price="750" data-rating="4.5">
+                    <div onclick="openImagePreview(16)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Tie-Dye Vibrant Tee.png" alt="Tie-Dye Vibrant Tee" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.5</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">tshirt</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Tie-Dye Vibrant Tee</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">750 ৳</span></div>
+                            <button onclick="addProductToCart(16, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 17 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="17" data-name="Polka Dot Party Frock" data-category="frocks" data-price="2100" data-rating="4.9">
+                    <div onclick="openImagePreview(17)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Polka Dot Party Frock.png" alt="Polka Dot Party Frock" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.9</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">frocks</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Polka Dot Party Frock</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">2100 ৳</span></div>
+                            <button onclick="addProductToCart(17, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 18 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="18" data-name="Hawaiian Resort Shirt" data-category="shirt" data-price="1300" data-rating="4.4">
+                    <div onclick="openImagePreview(18)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Hawaiian Resort Shirt.png" alt="Hawaiian Resort Shirt" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.4</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">shirt</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Hawaiian Resort Shirt</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">1300 ৳</span></div>
+                            <button onclick="addProductToCart(18, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 19 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="19" data-name="Newborn Velvet Overalls" data-category="baby dress" data-price="1650" data-rating="4.9">
+                    <div onclick="openImagePreview(19)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Newborn Velvet Overalls.png" alt="Newborn Velvet Overalls" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.9</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">baby dress</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Newborn Velvet Overalls</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">1650 ৳</span></div>
+                            <button onclick="addProductToCart(19, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 20 -->
+                <div class="product-card-static glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="20" data-name="Active Sport Jersey" data-category="tshirt" data-price="800" data-rating="4.6">
+                    <div onclick="openImagePreview(20)" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="images/Active Sport Jersey.png" alt="Active Sport Jersey" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden"></div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">★ 4.6</span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">tshirt</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">Active Sport Jersey</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col"><span class="text-[10px] text-gray-400 font-medium">Retail Price</span><span class="text-lg font-black text-emerald-400">800 ৳</span></div>
+                            <button onclick="addProductToCart(20, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">Add +</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 2. Staff Profiles Page -->
+        <section id="staffs-section" class="section-view hidden space-y-8">
+            <div class="reveal in-view">
+                <h1 class="text-3xl font-extrabold text-emerald-400">Our Professional Team</h1>
+                <p class="text-sm text-gray-400 mt-1">The designers, curators, and logistic experts handling child safety and quality guidelines.</p>
+            </div>
+            <div id="staffs-grid" class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <!-- Team profiles appended dynamically -->
+            </div>
+        </section>
+
+        <!-- 3. Profile Dashboard Section -->
+        <section id="profile-section" class="section-view hidden">
+            <div class="max-w-3xl mx-auto glass-panel reveal in-view rounded-2xl p-8 border border-emerald-950/40 shadow-xl">
+                <div class="flex flex-col md:flex-row items-center space-y-6 md:space-y-0 md:space-x-8">
+                    <div class="relative">
+                        <div class="w-32 h-32 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-400 p-1 logo-glow">
+                            <div class="w-full h-full bg-[#030d09] rounded-full flex items-center justify-center overflow-hidden">
+                                <img src="/images/profile.jpeg" alt="Profile Picture" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='https://placehold.co/128/04100b/10b981?text=MT'">
+                            </div>
+                        </div>
+                        <span class="absolute bottom-1 right-2 bg-emerald-500 text-black px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider">Owner</span>
+                    </div>
+                    <div class="space-y-2 text-center md:text-left">
+                        <h2 class="text-2xl font-bold text-gray-100">Md. Tahmid Faysal Rafew</h2>
+                        <p class="text-sm text-emerald-400 font-medium">CEO of OCZ • Dhaka, Bangladesh</p>
+                        <p class="text-xs text-gray-400">Account member since June 2026</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10 pt-8 border-t border-emerald-950/30">
+                    <div class="bg-emerald-950/20 rounded-xl p-4 border border-emerald-900/20 text-center transition duration-300 hover:-translate-y-1 hover:border-emerald-500/50 hover:shadow-lg hover:shadow-emerald-500/10">
+                        <span class="text-xs uppercase tracking-wider text-emerald-500 font-bold">Total Spent</span>
+                        <p class="text-xl font-black text-gray-100 mt-1">2lakh 45k ৳</p>
+                    </div>
+                    <div class="bg-emerald-950/20 rounded-xl p-4 border border-emerald-900/20 text-center transition duration-300 hover:-translate-y-1 hover:border-emerald-500/50 hover:shadow-lg hover:shadow-emerald-500/10">
+                        <span class="text-xs uppercase tracking-wider text-emerald-500 font-bold">Completed Orders</span>
+                        <p class="text-xl font-black text-gray-100 mt-1">50 Orders</p>
+                    </div>
+                    <div class="bg-emerald-950/20 rounded-xl p-4 border border-emerald-900/20 text-center transition duration-300 hover:-translate-y-1 hover:border-emerald-500/50 hover:shadow-lg hover:shadow-emerald-500/10">
+                        <span class="text-xs uppercase tracking-wider text-emerald-500 font-bold">Wishlist Items</span>
+                        <p class="text-xl font-black text-gray-100 mt-1">20 Designs</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Rating & Reviews System -->
+        <section id="rating-section" class="section-view hidden space-y-8">
+            <div class="flex justify-between items-center">
+                <div class="reveal in-view">
+                    <h1 class="text-3xl font-extrabold text-emerald-400">Customer Feedbacks</h1>
+                    <p class="text-sm text-gray-400 mt-1">Real ratings directly submitted by verified guardians.</p>
+                </div>
+                <button onclick="openReviewModal()" class="ripple-wrap px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 transition font-bold text-sm text-[#020806] flex items-center gap-2 shadow-lg shadow-emerald-500/15 cursor-pointer">
+                    ✍️ Write Review
+                </button>
+            </div>
+            <div id="reviews-container" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Appended dynamically -->
+            </div>
+        </section>
+
+        <!-- 5. Contact, Helpdesk & Checkout -->
+        <section id="contact-section" class="section-view hidden grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <!-- Customer Support -->
+            <div class="glass-panel reveal in-view p-8 rounded-2xl border border-emerald-950/40 flex flex-col justify-between">
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-emerald-400">Helpdesk & Contact</h2>
+                        <p class="text-sm text-gray-400 mt-1">Send your sizing and dispatch custom inquiries.</p>
+                    </div>
+                    <form class="space-y-4" onsubmit="handleContactSubmit(event)">
+                        <input type="text" placeholder="Your Name" required class="w-full bg-[#020806] border border-emerald-900/30 p-3.5 rounded-xl text-sm focus:outline-none focus:border-emerald-500 transition">
+                        <input type="email" placeholder="Your Email Address" required class="w-full bg-[#020806] border border-emerald-900/30 p-3.5 rounded-xl text-sm focus:outline-none focus:border-emerald-500 transition">
+                        <textarea placeholder="Write inquiry or customization request..." required rows="4" class="w-full bg-[#020806] border border-emerald-900/30 p-3.5 rounded-xl text-sm focus:outline-none focus:border-emerald-500 transition custom-scrollbar"></textarea>
+                        <button type="submit" class="ripple-wrap w-full bg-emerald-600 hover:bg-emerald-500 text-black font-bold py-3.5 rounded-xl text-sm uppercase tracking-wider transition cursor-pointer">Dispatch Ticket</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Checkout Panel -->
+            <div class="glass-panel reveal in-view p-8 rounded-2xl border border-emerald-950/40 flex flex-col justify-between space-y-6" style="transition-delay:0.1s">
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-emerald-400">Secure Dispatch Gate</h2>
+                        <p class="text-sm text-gray-400 mt-1">Review checkout and select payment channel below.</p>
+                    </div>
+                    <!-- Virtual terminal visualization -->
+                    <div class="bg-[#020806] border border-emerald-950/30 p-5 rounded-2xl space-y-4">
+                        <div class="flex justify-between text-sm text-gray-400">
+                            <span>Subtotal Items:</span>
+                            <span id="checkout-subtotal" class="font-bold text-gray-200">0 ৳</span>
+                        </div>
+                        <div class="flex justify-between text-sm text-gray-400">
+                            <span>Shipping Express:</span>
+                            <span class="font-bold text-emerald-400">120৳</span>
+                        </div>
+                        <div class="border-t border-emerald-950/30 pt-4 flex justify-between text-lg font-bold">
+                            <span>Grand Total Amount:</span>
+                            <span id="checkout-total" class="text-emerald-400 font-extrabold">0 ৳</span>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <label class="block text-xs uppercase font-extrabold tracking-wider text-emerald-500">Payment Gateway Channel</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <button onclick="setPaymentMethod('bKash')" class="payment-method-btn py-3 rounded-xl border border-emerald-900/20 bg-emerald-950/10 text-xs font-bold text-gray-400 hover:border-emerald-500 transition">bKash</button>
+                            <button onclick="setPaymentMethod('Nagad')" class="payment-method-btn py-3 rounded-xl border border-emerald-900/20 bg-emerald-950/10 text-xs font-bold text-gray-400 hover:border-emerald-500 transition">Nagad</button>
+                            <button onclick="setPaymentMethod('Rocket')" class="payment-method-btn py-3 rounded-xl border border-emerald-900/20 bg-emerald-950/10 text-xs font-bold text-gray-400 hover:border-emerald-500 transition">Rocket</button>
+                            <button onclick="setPaymentMethod('Card')" class="payment-method-btn py-3 rounded-xl border border-emerald-900/20 bg-emerald-950/10 text-xs font-bold text-gray-400 hover:border-emerald-500 transition">Card</button>
+                        </div>
+
+                        <!-- 5a. Mobile Banking Fields Form Container -->
+                        <div id="mfs-payment-fields" class="hidden space-y-4 pt-2 border-t border-emerald-950/30 animate-fade-in">
+                            <div class="bg-emerald-950/20 border border-emerald-500/20 rounded-xl p-4 text-xs text-emerald-400 space-y-1">
+                                <p class="font-bold">📢 Instructions:</p>
+                                <p>Send money (Send Money/Cash Out) to our active merchant/wallet number: <strong class="text-gray-100">+880 1712-345678</strong></p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="space-y-1">
+                                    <label class="block text-[10px] uppercase font-bold text-gray-400">Receiver's Phone Number</label>
+                                    <input type="text" id="mfs-receiver" value="+880 1712-345678" placeholder="Receiver Number" class="w-full bg-[#020806] border border-emerald-900/30 p-3 rounded-xl text-xs focus:outline-none focus:border-emerald-500 transition text-emerald-400 font-mono">
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="block text-[10px] uppercase font-bold text-gray-400">Your Phone Number (Sender)</label>
+                                    <input type="text" id="mfs-sender" placeholder="e.g., 017XXXXXXXX" class="w-full bg-[#020806] border border-emerald-900/30 p-3 rounded-xl text-xs focus:outline-none focus:border-emerald-500 transition text-gray-100 font-mono">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="space-y-1">
+                                    <label class="block text-[10px] uppercase font-bold text-gray-400">Transaction ID (TxnID)</label>
+                                    <input type="text" id="mfs-txnid" placeholder="e.g., KL90HD7F8" class="w-full bg-[#020806] border border-emerald-900/30 p-3 rounded-xl text-xs focus:outline-none focus:border-emerald-500 transition text-gray-100 font-mono uppercase">
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="block text-[10px] uppercase font-bold text-gray-400">Last 4 Digits of Account</label>
+                                    <input type="text" id="mfs-digits" maxlength="4" placeholder="e.g., 5510" class="w-full bg-[#020806] border border-emerald-900/30 p-3 rounded-xl text-xs focus:outline-none focus:border-emerald-500 transition text-gray-100 font-mono">
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="block text-[10px] uppercase font-bold text-gray-400">Sent Amount (৳)</label>
+                                <input type="number" id="mfs-amount" placeholder="Amount" class="w-full bg-[#020806] border border-emerald-900/30 p-3 rounded-xl text-xs focus:outline-none focus:border-emerald-500 transition text-emerald-400 font-bold font-mono">
+                            </div>
+                        </div>
+
+                        <!-- 5b. Card Payments Fields Form Container -->
+                        <div id="card-payment-fields" class="hidden space-y-4 pt-2 border-t border-emerald-950/30 animate-fade-in">
+                            <div class="space-y-1">
+                                <label class="block text-[10px] uppercase font-bold text-gray-400">Cardholder Full Name</label>
+                                <input type="text" id="card-name" placeholder="As written on card" class="w-full bg-[#020806] border border-emerald-900/30 p-3 rounded-xl text-xs focus:outline-none focus:border-emerald-500 transition text-gray-100">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="block text-[10px] uppercase font-bold text-gray-400">Card Number</label>
+                                <input type="text" id="card-number" placeholder="4111 2222 3333 4444" class="w-full bg-[#020806] border border-emerald-900/30 p-3 rounded-xl text-xs focus:outline-none focus:border-emerald-500 transition text-gray-100 font-mono">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="space-y-1">
+                                    <label class="block text-[10px] uppercase font-bold text-gray-400">Expiration Date</label>
+                                    <input type="text" id="card-expiry" placeholder="MM / YY" class="w-full bg-[#020806] border border-emerald-900/30 p-3 rounded-xl text-xs focus:outline-none focus:border-emerald-500 transition text-gray-100 font-mono">
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="block text-[10px] uppercase font-bold text-gray-400">Security Code (CVV)</label>
+                                    <input type="password" id="card-cvv" maxlength="3" placeholder="***" class="w-full bg-[#020806] border border-emerald-900/30 p-3 rounded-xl text-xs focus:outline-none focus:border-emerald-500 transition text-gray-100 font-mono">
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="block text-[10px] uppercase font-bold text-gray-400">Billing Address</label>
+                                <textarea id="card-billing" rows="2" placeholder="Street Address, City, Country" class="w-full bg-[#020806] border border-emerald-900/30 p-3 rounded-xl text-xs focus:outline-none focus:border-emerald-500 transition text-gray-100 custom-scrollbar"></textarea>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="block text-[10px] uppercase font-bold text-gray-400">Sent Amount (৳)</label>
+                                <input type="number" id="card-amount" placeholder="Amount" class="w-full bg-[#020806] border border-emerald-900/30 p-3 rounded-xl text-xs focus:outline-none focus:border-emerald-500 transition text-emerald-400 font-bold font-mono">
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <button onclick="executeVirtualOrder()" class="ripple-wrap w-full py-4 bg-gradient-to-r from-emerald-600 to-emerald-400 text-[#020806] font-extrabold rounded-xl uppercase tracking-widest text-sm shadow-xl shadow-emerald-500/10 hover:brightness-110 active:scale-95 transition transform duration-150 cursor-pointer">
+                    Verify & Click to Pay
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Drawer: Interactive Shopping Cart Sidebar -->
+    <div id="cart-drawer-backdrop" onclick="toggleCartDrawer()" class="fixed inset-0 bg-black/60 z-40 hidden drawer-backdrop"></div>
+    <div id="cart-drawer" class="fixed top-0 right-0 h-full w-96 bg-[#04100b] border-l border-emerald-900/30 shadow-2xl transform translate-x-full transition-transform duration-300 z-50 p-6 flex flex-col justify-between">
+        <div>
+            <div class="flex justify-between items-center pb-4 border-b border-emerald-950/40">
+                <h3 class="font-bold text-lg text-emerald-400 flex items-center gap-2">
+                    <span>🛒 Your Apparel Bundle</span>
+                </h3>
+                <button onclick="toggleCartDrawer()" class="text-xs px-3 py-1.5 border border-emerald-900/40 hover:border-emerald-500 rounded-md transition text-emerald-400 cursor-pointer">Close</button>
+            </div>
+            <!-- Scrollable list of items -->
+            <div id="cart-drawer-list" class="space-y-4 max-h-[70vh] overflow-y-auto py-4 custom-scrollbar">
+                <!-- Filled dynamically -->
+            </div>
+        </div>
+
+        <div class="border-t border-emerald-950/40 pt-4 space-y-4">
+            <div class="flex justify-between items-center">
+                <span class="text-sm font-medium text-gray-400">Aggregate Price:</span>
+                <span id="cart-drawer-total" class="text-xl font-extrabold text-emerald-400">0 ৳</span>
+            </div>
+            <button onclick="proceedToPaymentTab()" class="ripple-wrap w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-black font-extrabold rounded-xl transition uppercase text-sm tracking-wider cursor-pointer">
+                Checkout Details
+            </button>
+        </div>
+    </div>
+
+    <!-- Review Submission Modal -->
+    <div id="review-modal" class="fixed inset-0 bg-black/80 z-[11000] hidden flex items-center justify-center p-4">
+        <div class="bg-[#04100b] border border-emerald-900/30 p-6 rounded-2xl max-w-md w-full space-y-5">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-lg text-emerald-400">Leave Your Evaluation</h3>
+                <button onclick="closeReviewModal()" class="text-sm text-gray-400 hover:text-emerald-400 cursor-pointer">Cancel</button>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="review-user" placeholder="Guardian Name" class="w-full bg-[#020806] border border-emerald-900/30 p-3 rounded-xl text-sm focus:outline-none focus:border-emerald-500 transition text-gray-100">
+                <div class="flex justify-center space-x-3 py-2 border-y border-emerald-950/20">
+                    <!-- Rating clickable stars -->
+                    <button onclick="setReviewRating(1)" class="review-star-btn text-2xl filter hover:brightness-125 transition">⭐</button>
+                    <button onclick="setReviewRating(2)" class="review-star-btn text-2xl filter hover:brightness-125 transition">⭐</button>
+                    <button onclick="setReviewRating(3)" class="review-star-btn text-2xl filter hover:brightness-125 transition">⭐</button>
+                    <button onclick="setReviewRating(4)" class="review-star-btn text-2xl filter hover:brightness-125 transition">⭐</button>
+                    <button onclick="setReviewRating(5)" class="review-star-btn text-2xl filter hover:brightness-125 transition">⭐</button>
+                </div>
+                <textarea id="review-comment" placeholder="Describe layout, fabric softness, and customer feedback..." rows="3" class="w-full bg-[#020806] border border-emerald-900/30 p-3 rounded-xl text-sm focus:outline-none focus:border-emerald-500 transition text-gray-100"></textarea>
+                <button onclick="submitNewReview()" class="ripple-wrap w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-black font-bold rounded-xl transition cursor-pointer">Submit Review</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Lightbox Modal Overlay -->
+    <div id="image-lightbox-modal" onclick="closeImagePreview()" class="fixed inset-0 bg-black/95 z-[12000] hidden flex flex-col items-center justify-center p-4 backdrop-blur-md cursor-zoom-out">
+        <!-- Working Immersive Close Button -->
+        <button onclick="closeImagePreview()" class="absolute top-6 right-6 text-gray-400 hover:text-emerald-400 transition-colors duration-300 text-4xl font-light cursor-pointer z-[12001] w-12 h-12 flex items-center justify-center rounded-full bg-emerald-950/20 hover:bg-emerald-950/60 border border-emerald-500/20" aria-label="Close image preview">
+            ✕
+        </button>
+        <!-- Modal Content Container -->
+        <div id="lightbox-content" class="relative max-w-4xl max-h-[85vh] w-full flex items-center justify-center cursor-default" onclick="event.stopPropagation()">
+            <!-- Dynamic Image or Fallback SVG Content Injected via JS -->
+        </div>
+    </div>
+
+    <footer class="glass-panel border-t border-emerald-950/40 py-6 px-6 mt-16">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center text-xs text-gray-400 gap-4">
+            <p>&copy; 2026 Emerald Eclipse Clothing Co. All rights reserved.</p>
+            <div class="flex space-x-6">
+                <a href="terms.html" class="hover:text-emerald-400 transition">Terms of Wear</a>
+                <a href="#" class="hover:text-emerald-400 transition">Safety Certification</a>
+                <a href="#" class="hover:text-emerald-400 transition">Dispatch Logistics</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Global variables representing internal operational dataset
+        let PRODUCTS = [];
+        let cart = [];
+        const INITIAL_REVIEWS = [
+            { name: "Rafiqul Islam", comment: "The swaddle set fabric was surprisingly soft, extremely secure for newborn skin.", rating: 5 },
+            { name: "Maria Rahman", comment: "Lovely frock designs! Got the tutu dress for my girl and she refused to take it off.", rating: 5 },
+            { name: "Tahmid Hasan", comment: "Great shirts for kids. Durable stitches.", rating: 4 }
+        ];
+        let reviews = [...INITIAL_REVIEWS];
+        let currentReviewRating = 5;
+        let selectedPaymentMethod = '';
+
+        const STAFF_MEMBERS = [
+            { id: 1, name: "Md. Tahmid Faysal Rafew", role: "CEO", init: "R" },
+            { id: 2, name: "Md. Tanvir Hasan", role: "Sales Manager", init: "T" },
+        ];
+
+        // High fidelity vector SVGs corresponding exactly to image_cd6ad6.png specifications
+        function getFallbackSVG(category) {
+            const cat = category.toLowerCase().trim();
+            if (cat === 'frocks') {
+                return `
+                <svg class="w-32 h-32 transform transition duration-500" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M40 30 C40 30 42 22 50 25 C58 22 60 30 60 30 L57 45 C57 45 50 47 43 45 Z" fill="#E11D48" stroke="#000000" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M44 30 C44 26 46 26 46 30" stroke="#000000" stroke-width="3"/>
+                    <path d="M56 30 C56 26 54 26 54 30" stroke="#000000" stroke-width="3"/>
+                    <path d="M43 47 L25 78 C25 78 50 84 75 78 L57 47 Z" fill="#EA580C" stroke="#000000" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M50 47 L50 81" stroke="#000000" stroke-width="2.5"/>
+                    <path d="M46 47 L37 79" stroke="#000000" stroke-width="2.5"/>
+                    <path d="M54 47 L63 79" stroke="#000000" stroke-width="2.5"/>
+                    <path d="M43 45 C43 45 50 47 57 45" stroke="#FBBF24" stroke-width="5.5" stroke-linecap="round"/>
+                </svg>`;
+            } else if (cat === 'shirt' || cat === 'tshirt') {
+                return `
+                <svg class="w-32 h-32 transform transition duration-500" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g stroke="#000000" stroke-width="4.5" stroke-linejoin="round">
+                        <path d="M35 30 L65 30 L65 75 L35 75 Z" fill="#FFFFFF"/>
+                        <path d="M35 30 L20 40 L28 48 L35 42 Z" fill="#EF4444"/>
+                        <path d="M65 30 L80 40 L72 48 L65 42 Z" fill="#EF4444"/>
+                    </g>
+                    <g fill="#EF4444">
+                        <rect x="37" y="38" width="26" height="8"/>
+                        <rect x="37" y="54" width="26" height="8"/>
+                        <rect x="37" y="70" width="26" height="4"/>
+                    </g>
+                    <path d="M35 30 L65 30 L65 75 L35 75 Z" stroke="#000000" stroke-width="4.5" stroke-linejoin="round"/>
+                    <path d="M35 42 L20 40 L28 48 L35 42" stroke="#000000" stroke-width="4.5" stroke-linejoin="round"/>
+                    <path d="M65 42 L80 40 L72 48 L65 42" stroke="#000000" stroke-width="4.5" stroke-linejoin="round"/>
+                    <path d="M44 30 C44 34 56 34 56 30" fill="#EF4444" stroke="#000000" stroke-width="3"/>
+                </svg>`;
+            } else if (cat === 'baby dress') {
+                return `
+                <svg class="w-32 h-32 transform transition duration-500" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="28" fill="#FCD34D" stroke="#000000" stroke-width="4.5"/>
+                    <circle cx="40" cy="45" r="4.5" fill="#000000"/>
+                    <circle cx="60" cy="45" r="4.5" fill="#000000"/>
+                    <path d="M50 22 C46 12 58 12 54 22" stroke="#D97706" stroke-width="4" stroke-linecap="round" fill="none"/>
+                    <circle cx="34" cy="52" r="3" fill="#F87171" opacity="0.6"/>
+                    <circle cx="66" cy="52" r="3" fill="#F87171" opacity="0.6"/>
+                    <circle cx="20" cy="50" r="6" fill="#FCD34D" stroke="#000000" stroke-width="4"/>
+                    <circle cx="80" cy="50" r="6" fill="#FCD34D" stroke="#000000" stroke-width="4"/>
+                    <circle cx="50" cy="58" r="8" fill="#38BDF8" stroke="#000000" stroke-width="3.5"/>
+                    <path d="M50 58 L50 68" stroke="#000000" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="50" cy="68" r="5" stroke="#000000" stroke-width="3" fill="none"/>
+                </svg>`;
+            }
+            return `
+            <svg class="w-32 h-32 transform transition duration-500" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="25" y="25" width="50" height="50" rx="10" fill="#10B981" stroke="#000000" stroke-width="4"/>
+            </svg>`;
+        }
+
+        // Boot system
+        window.addEventListener('DOMContentLoaded', () => {
+            initProductsFromDOM();
+            renderApparels(PRODUCTS);
+            renderStaffs();
+            renderReviews();
+            initScrollReveal();
+            initRippleEffect();
+            initBackToTop();
+            setNavActive('shop-section');
+        });
+
+        // ----------------------------------------------------
+        // Motion & Micro-interaction Systems
+        // ----------------------------------------------------
+
+        // Observe every .reveal element and flip it into view once visible
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in-view');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+        function initScrollReveal() {
+            document.querySelectorAll('.reveal:not(.in-view)').forEach(el => revealObserver.observe(el));
+        }
+
+        // Material-style ripple feedback for any button carrying .ripple-wrap
+        function initRippleEffect() {
+            document.body.addEventListener('click', (e) => {
+                const btn = e.target.closest('.ripple-wrap');
+                if (!btn) return;
+                const rect = btn.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height) * 1.2;
+                const span = document.createElement('span');
+                span.className = 'ripple-span';
+                span.style.width = span.style.height = `${size}px`;
+                span.style.left = `${e.clientX - rect.left - size / 2}px`;
+                span.style.top = `${e.clientY - rect.top - size / 2}px`;
+                btn.appendChild(span);
+                span.addEventListener('animationend', () => span.remove());
+
+                // Category pills get a little extra bounce
+                if (btn.classList.contains('category-pill')) {
+                    btn.classList.remove('pill-bounce');
+                    requestAnimationFrame(() => btn.classList.add('pill-bounce'));
+                }
+            });
+        }
+
+        // Reveal / hide the "back to top" button while scrolling
+        function initBackToTop() {
+            const btn = document.getElementById('back-to-top');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 420) {
+                    btn.classList.add('visible');
+                } else {
+                    btn.classList.remove('visible');
+                }
+            });
+        }
+
+        // Sync the nav underline indicator with the active section
+        function setNavActive(targetSectionId) {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('nav-active');
+                if (link.getAttribute('onclick') === `switchSection('${targetSectionId.replace('-section', '')}')`) {
+                    link.classList.add('nav-active');
+                }
+            });
+        }
+
+        // Parse initial products directly from the static HTML body structure
+        function initProductsFromDOM() {
+            const staticElements = document.querySelectorAll('.product-card-static');
+            PRODUCTS = Array.from(staticElements).map(el => {
+                const category = el.getAttribute('data-category');
+                // Fill fallback container statically so it renders perfectly on initial paint
+                const fallbackContainer = el.querySelector('.fallback-svg-container');
+                if (fallbackContainer) {
+                    fallbackContainer.innerHTML = getFallbackSVG(category);
+                }
+                return {
+                    id: parseInt(el.getAttribute('data-id')),
+                    name: el.getAttribute('data-name'),
+                    category: category,
+                    price: parseFloat(el.getAttribute('data-price')),
+                    rating: parseFloat(el.getAttribute('data-rating')),
+                    image: el.querySelector('.product-card-img').getAttribute('src')
+                };
+            });
+        }
+
+        // ----------------------------------------------------
+        // Flying Cart Physics Animation & Toast System
+        // ----------------------------------------------------
+        function triggerCartFlyAnimation(buttonElement, productName) {
+            const buttonRect = buttonElement.getBoundingClientRect();
+            const cartButton = document.getElementById('cart-button-nav');
+            const cartRect = cartButton.getBoundingClientRect();
+
+            // Create flyer particle element
+            const flyer = document.createElement('div');
+            flyer.textContent = `Added: ${productName}`;
+            flyer.className = 'cart-flyer';
+            
+            // Set initial position relative to viewport
+            flyer.style.left = `${buttonRect.left}px`;
+            flyer.style.top = `${buttonRect.top}px`;
+            document.body.appendChild(flyer);
+
+            // Calculate precise offsets to fly towards Navbar Cart widget
+            const deltaX = cartRect.left - buttonRect.left;
+            const deltaY = cartRect.top - buttonRect.top;
+
+            // Trigger animation frame block
+            requestAnimationFrame(() => {
+                flyer.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(0.3)`;
+                flyer.style.opacity = '0.2';
+                flyer.style.filter = 'blur(1px)';
+            });
+
+            // Cleanup & pulse trigger after transition finishes
+            flyer.addEventListener('transitionend', () => {
+                flyer.remove();
+                cartButton.classList.add('pulse-active');
+                setTimeout(() => {
+                    cartButton.classList.remove('pulse-active');
+                }, 400);
+            });
+        }
+
+        function showGlassToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'glass-panel px-5 py-3.5 rounded-xl border border-emerald-500/20 shadow-2xl flex items-center gap-3 transition duration-300 transform translate-y-4 opacity-0 scale-95';
+            const icon = type === 'success' ? '✅' : '📢';
+            toast.innerHTML = `
+                <span class="text-sm">${icon}</span>
+                <span class="text-xs font-bold tracking-wide">${message}</span>
+            `;
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0', 'scale-95');
+            });
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'scale-95');
+                toast.addEventListener('transitionend', () => toast.remove());
+            }, 3000);
+        }
+
+        function renderApparels(items) {
+            const grid = document.getElementById('product-grid');
+            if (items.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center space-y-3">
+                        <span class="text-4xl float-icon">🍃</span>
+                        <p class="text-sm text-gray-400">No products found matching that current category filter.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = items.map(product => `
+                <div class="glass-card shine-sweep reveal rounded-2xl overflow-hidden flex flex-col justify-between group" data-id="${product.id}">
+                    <div onclick="openImagePreview(${product.id})" class="relative bg-gradient-to-b from-emerald-950/20 to-emerald-950/40 h-56 flex items-center justify-center border-b border-emerald-950/40 overflow-hidden cursor-pointer">
+                        <div class="absolute inset-0 bg-radial from-emerald-500/5 to-transparent opacity-30"></div>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10">
+                            <span class="px-3 py-1.5 bg-emerald-950/90 border border-emerald-400/40 rounded-lg text-emerald-400 text-xs font-bold tracking-wide shadow-md flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">🔍 View Image</span>
+                        </div>
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover transition-transform duration-500 transform group-hover:scale-105 select-none product-card-img" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="fallback-svg-container flex items-center justify-center hidden">
+                            ${getFallbackSVG(product.category)}
+                        </div>
+                        <span class="absolute top-4 right-4 bg-emerald-950/80 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2 py-1 rounded-md shadow-lg shadow-black/20 z-20">
+                            ★ ${product.rating.toFixed(1)}
+                        </span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-500">${product.category}</span>
+                            <h3 class="font-bold text-gray-100 group-hover:text-emerald-300 transition duration-300 truncate">${product.name}</h3>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-950/20">
+                            <div class="flex flex-col">
+                                <span class="text-[10px] text-gray-400 font-medium">Retail Price</span>
+                                <span class="text-lg font-black text-emerald-400">${product.price} ৳</span>
+                            </div>
+                            <button onclick="addProductToCart(${product.id}, this)" class="ripple-wrap px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#020806] text-xs font-bold uppercase tracking-wider transition transform active:scale-95 cursor-pointer">
+                                Add +
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            // Freshly injected cards need their reveal state (re)initialized
+            initScrollReveal();
+        }
+
+        function renderStaffs() {
+            const grid = document.getElementById('staffs-grid');
+            grid.innerHTML = STAFF_MEMBERS.map(staff => `
+                <div class="glass-panel reveal p-6 rounded-2xl border border-emerald-950/30 text-center space-y-4">
+                    <div class="w-16 h-16 rounded-full bg-emerald-950 border border-emerald-500/30 mx-auto flex items-center justify-center font-bold text-lg text-emerald-400 shadow-md">
+                        ${staff.init}
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-gray-200">${staff.name}</h4>
+                        <p class="text-xs text-emerald-500/80 mt-1">${staff.role}</p>
+                    </div>
+                </div>
+            `).join('');
+            initScrollReveal();
+        }
+
+        function renderReviews() {
+            const container = document.getElementById('reviews-container');
+            container.innerHTML = reviews.map(rev => `
+                <div class="glass-panel reveal p-6 rounded-2xl border border-emerald-950/30 flex flex-col justify-between space-y-4">
+                    <div class="space-y-2">
+                        <div class="flex text-emerald-400 text-xs">
+                            ${'⭐'.repeat(rev.rating)}
+                        </div>
+                        <p class="text-xs text-gray-300 italic">"${rev.comment}"</p>
+                    </div>
+                    <div class="border-t border-emerald-950/10 pt-3 flex items-center justify-between">
+                        <span class="text-[10px] uppercase font-bold text-emerald-500 tracking-wider">${rev.name}</span>
+                        <span class="text-[9px] text-gray-400">Verified Guardian</span>
+                    </div>
+                </div>
+            `).join('');
+            initScrollReveal();
+        }
+
+        function addProductToCart(productId, buttonElement) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            if (!product) return;
+            cart.push(product);
+            triggerCartFlyAnimation(buttonElement, product.name);
+            showGlassToast(`"${product.name}" safely added to bundle.`);
+            updateCartDetails();
+        }
+
+        function removeProductFromCart(index) {
+            if (index > -1 && index < cart.length) {
+                const removedItem = cart[index];
+                cart.splice(index, 1);
+                showGlassToast(`Removed "${removedItem.name}"`, 'info');
+                updateCartDetails();
+            }
+        }
+
+        function updateCartDetails() {
+            const countEl = document.getElementById('cart-count');
+            countEl.innerText = cart.length;
+            countEl.classList.remove('badge-bump');
+            requestAnimationFrame(() => countEl.classList.add('badge-bump'));
+            const total = cart.reduce((acc, p) => acc + p.price, 0);
+            document.getElementById('cart-drawer-total').innerText = `${total} ৳`;
+            const listContainer = document.getElementById('cart-drawer-list');
+            
+            if (cart.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="py-12 text-center text-gray-400 text-xs space-y-2">
+                        <span class="float-icon text-lg">🛒</span>
+                        <p>No items in shopping bundle.</p>
+                    </div>
+                `;
+            } else {
+                listContainer.innerHTML = cart.map((item, idx) => `
+                    <div class="flex items-center justify-between text-xs p-3 bg-[#020806]/50 rounded-xl border border-emerald-950/25">
+                        <div class="truncate max-w-[160px] space-y-1">
+                            <p class="font-bold text-gray-200 truncate">${item.name}</p>
+                            <p class="text-[10px] text-emerald-400">${item.price} ৳</p>
+                        </div>
+                        <button onclick="removeProductFromCart(${idx})" class="text-red-400 hover:text-red-300 transition px-2 py-1 cursor-pointer">Remove</button>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('checkout-subtotal').innerText = `${total} ৳`;
+            document.getElementById('checkout-total').innerText = `${total} ৳`;
+            
+            // Sync sent amount inputs dynamically
+            if (document.getElementById('mfs-amount')) {
+                document.getElementById('mfs-amount').value = total;
+            }
+            if (document.getElementById('card-amount')) {
+                document.getElementById('card-amount').value = total;
+            }
+        }
+
+        function switchSection(targetSectionId) {
+            document.querySelectorAll('.section-view').forEach(view => {
+                view.classList.add('hidden');
+                view.classList.remove('block', 'section-enter');
+            });
+            const activeSection = document.getElementById(`${targetSectionId}-section`);
+            activeSection.classList.remove('hidden');
+            activeSection.classList.add('block');
+            // Restart the entrance animation on every navigation
+            activeSection.classList.remove('section-enter');
+            void activeSection.offsetWidth; // force reflow so the animation replays
+            activeSection.classList.add('section-enter');
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('text-emerald-400');
+                link.classList.add('text-gray-400');
+            });
+            setNavActive(`${targetSectionId}-section`);
+
+            // Re-trigger scroll reveal for any newly visible cards
+            initScrollReveal();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filterCategory(cat, btn) {
+            document.querySelectorAll('.category-pill').forEach(pill => {
+                pill.className = 'category-pill px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition bg-emerald-950/40 border border-emerald-800/30 text-emerald-400 hover:border-emerald-500';
+            });
+            btn.className = 'category-pill px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition bg-emerald-500 text-black shadow-lg shadow-emerald-500/20';
+
+            if (cat === 'all') {
+                renderApparels(PRODUCTS);
+            } else {
+                renderApparels(PRODUCTS.filter(p => p.category === cat));
+            }
+        }
+
+        function toggleCartDrawer() {
+            const drawer = document.getElementById('cart-drawer');
+            const backdrop = document.getElementById('cart-drawer-backdrop');
+            const opening = drawer.classList.contains('translate-x-full');
+            drawer.classList.toggle('translate-x-full');
+            backdrop.classList.toggle('hidden', !opening);
+        }
+
+        function proceedToPaymentTab() {
+            toggleCartDrawer();
+            switchSection('contact');
+        }
+
+        function setPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            document.querySelectorAll('.payment-method-btn').forEach(btn => {
+                btn.classList.remove('border-emerald-500', 'text-emerald-400');
+                btn.classList.add('border-emerald-900/20', 'text-gray-400');
+            });
+            
+            // Highlight current button
+            event.target.classList.add('border-emerald-500', 'text-emerald-400');
+            event.target.classList.remove('border-emerald-900/20', 'text-gray-400');
+
+            // Hide all subform dynamic payment sections
+            document.getElementById('mfs-payment-fields').classList.add('hidden');
+            document.getElementById('card-payment-fields').classList.add('hidden');
+
+            const totalVal = cart.reduce((acc, p) => acc + p.price, 0);
+
+            if (['bKash', 'Nagad', 'Rocket'].includes(method)) {
+                const mfsDiv = document.getElementById('mfs-payment-fields');
+                mfsDiv.classList.remove('hidden');
+                document.getElementById('mfs-amount').value = totalVal;
+                // Pre-fill active receiver numbers per service if needed
+                if (method === 'bKash') document.getElementById('mfs-receiver').value = '+880 1712-345678 (Merchant)';
+                if (method === 'Nagad') document.getElementById('mfs-receiver').value = '+880 1812-987654 (Personal)';
+                if (method === 'Rocket') document.getElementById('mfs-receiver').value = '+880 1912-456123-9 (Wallet)';
+            } else if (method === 'Card') {
+                const cardDiv = document.getElementById('card-payment-fields');
+                cardDiv.classList.remove('hidden');
+                document.getElementById('card-amount').value = totalVal;
+            }
+        }
+
+        function executeVirtualOrder() {
+            if (cart.length === 0) {
+                showGlassToast("Your shopping cart is currently empty!", "warning");
+                return;
+            }
+            if (!selectedPaymentMethod) {
+                showGlassToast("Please select a secure payment gateway channel first.", "warning");
+                return;
+            }
+
+            const total = cart.reduce((sum, i) => sum + i.price, 0);
+
+            // Conditional Validation Block
+            if (['bKash', 'Nagad', 'Rocket'].includes(selectedPaymentMethod)) {
+                const receiver = document.getElementById('mfs-receiver').value.trim();
+                const sender = document.getElementById('mfs-sender').value.trim();
+                const txnid = document.getElementById('mfs-txnid').value.trim();
+                const digits = document.getElementById('mfs-digits').value.trim();
+                const amount = document.getElementById('mfs-amount').value.trim();
+
+                if (!receiver || !sender || !txnid || !digits || !amount) {
+                    showGlassToast("Please fill in all transaction fields correctly.", "warning");
+                    return;
+                }
+                if (digits.length !== 4 || isNaN(digits)) {
+                    showGlassToast("Please input exactly last 4 numeric digits of your payment account.", "warning");
+                    return;
+                }
+
+                showGlassToast(`Processed virtual transaction successfully!\nReceipt: ${txnid} • Sent: ${amount} ৳`, 'success');
+
+            } else if (selectedPaymentMethod === 'Card') {
+                const cardName = document.getElementById('card-name').value.trim();
+                const cardNumber = document.getElementById('card-number').value.trim();
+                const cardExpiry = document.getElementById('card-expiry').value.trim();
+                const cardCvv = document.getElementById('card-cvv').value.trim();
+                const cardBilling = document.getElementById('card-billing').value.trim();
+                const amount = document.getElementById('card-amount').value.trim();
+
+                if (!cardName || !cardNumber || !cardExpiry || !cardCvv || !cardBilling || !amount) {
+                    showGlassToast("Please enter all card details and billing address.", "warning");
+                    return;
+                }
+                if (cardCvv.length < 3 || isNaN(cardCvv)) {
+                    showGlassToast("Invalid CVV format entered.", "warning");
+                    return;
+                }
+
+                showGlassToast(`Card authenticated!\nTotal processed: ${amount} ৳\nBilling to: ${cardName}`, 'success');
+            }
+
+            // Order complete side effects
+            showGlassToast(`Order successfully dispatched via secure network!`, 'success');
+            cart = [];
+            updateCartDetails();
+            
+            // Clean inputs
+            document.getElementById('mfs-sender').value = '';
+            document.getElementById('mfs-txnid').value = '';
+            document.getElementById('mfs-digits').value = '';
+            document.getElementById('card-name').value = '';
+            document.getElementById('card-number').value = '';
+            document.getElementById('card-expiry').value = '';
+            document.getElementById('card-cvv').value = '';
+            document.getElementById('card-billing').value = '';
+            
+            // Close dynamic displays and switch home
+            document.getElementById('mfs-payment-fields').classList.add('hidden');
+            document.getElementById('card-payment-fields').classList.add('hidden');
+            selectedPaymentMethod = '';
+            document.querySelectorAll('.payment-method-btn').forEach(btn => {
+                btn.classList.remove('border-emerald-500', 'text-emerald-400');
+                btn.classList.add('border-emerald-900/20', 'text-gray-400');
+            });
+
+            switchSection('shop');
+        }
+
+        // ----------------------------------------------------
+        // Immersive Lightbox Modal Logic
+        // ----------------------------------------------------
+        function openImagePreview(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            if (!product) return;
+
+            const modal = document.getElementById('image-lightbox-modal');
+            const content = document.getElementById('lightbox-content');
+
+            // Inspect DOM node to evaluate if fallback state is currently present
+            const staticCard = document.querySelector(`.product-card-static[data-id="${productId}"]`) || 
+                               document.querySelector(`.group[data-id="${productId}"]`);
+            
+            let isFallbackActive = false;
+            if (staticCard) {
+                const imgEl = staticCard.querySelector('.product-card-img');
+                if (imgEl && (imgEl.style.display === 'none' || imgEl.classList.contains('hidden'))) {
+                    isFallbackActive = true;
+                }
+            }
+
+            if (isFallbackActive) {
+                content.innerHTML = `
+                    <div class="glass-panel p-8 rounded-3xl flex flex-col items-center justify-center gap-6 max-w-md w-full border border-emerald-500/20 animate-zoom-in text-center">
+                        <div class="p-6 bg-emerald-950/40 rounded-2xl border border-emerald-500/10 shadow-inner">
+                            ${getFallbackSVG(product.category)}
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="text-xl font-bold text-gray-100">${product.name}</h3>
+                            <p class="text-xs text-emerald-400 font-bold uppercase tracking-widest">${product.category}</p>
+                            <p class="text-sm text-emerald-500 font-extrabold pt-2">${product.price} ৳</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                content.innerHTML = `
+                    <div class="glass-panel p-4 rounded-3xl border border-emerald-500/20 max-w-lg w-full flex flex-col items-center animate-zoom-in text-center">
+                        <img src="${product.image}" alt="${product.name}" class="max-h-[65vh] rounded-2xl object-contain shadow-2xl border border-emerald-950/40 w-full" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                        <div class="hidden p-6 bg-emerald-950/40 rounded-2xl border border-emerald-500/10 shadow-inner my-4">
+                            ${getFallbackSVG(product.category)}
+                        </div>
+                        <div class="mt-4 pb-2">
+                            <h3 class="text-lg font-bold text-gray-100">${product.name}</h3>
+                            <p class="text-xs text-emerald-400 font-bold uppercase tracking-widest mt-1">${product.category}</p>
+                            <p class="text-md text-emerald-500 font-extrabold pt-1">${product.price} ৳</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Freeze viewport scrolls
+        }
+
+        function closeImagePreview() {
+            const modal = document.getElementById('image-lightbox-modal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = ''; // Unfreeze viewport scrolls
+        }
+
+        function openReviewModal() {
+            document.getElementById('review-modal').classList.remove('hidden');
+        }
+
+        // Ratings system dialog closer
+        function closeReviewModal() {
+            document.getElementById('review-modal').classList.add('hidden');
+        }
+
+        function setReviewRating(rating) {
+            currentReviewRating = rating;
+            const stars = document.querySelectorAll('.review-star-btn');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.style.filter = 'grayscale(0%) brightness(1.2)';
+                } else {
+                    star.style.filter = 'grayscale(100%) brightness(0.7)';
+                }
+            });
+        }
+
+        function submitNewReview() {
+            const nameInput = document.getElementById('review-user');
+            const commentInput = document.getElementById('review-comment');
+            if (!nameInput.value.trim() || !commentInput.value.trim()) {
+                showGlassToast("Please fill in both Name and Review comment field.", "warning");
+                return;
+            }
+            reviews.unshift({
+                name: nameInput.value,
+                comment: commentInput.value,
+                rating: currentReviewRating
+            });
+            renderReviews();
+            closeReviewModal();
+            showGlassToast("Thank you for your valuable feedback evaluation!");
+            nameInput.value = '';
+            commentInput.value = '';
+            setReviewRating(5);
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            showGlassToast("Inquiry dispatch ticket registered successfully!", "success");
+            e.target.reset();
+        }
+    </script>
+</body>
+</html>

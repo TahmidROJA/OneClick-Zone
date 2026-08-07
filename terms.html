@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms & Conditions | Your Store</title>
+    <style>
+        /* --- CSS VARIABLES & BASE STYLES --- */
+        :root {
+            --primary-color: #2563eb;
+            --primary-light: #eff6ff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            color: var(--text-main);
+            background-color: var(--bg-color);
+            line-height: 1.6;
+        }
+
+        /* --- HEADER & NAVIGATION --- */
+        .header {
+            position: relative;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: white;
+            padding: 4.5rem 1.5rem 4rem 1.5rem;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(-20px);
+            animation: fadeIn 0.8s forwards ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 1rem;
+        }
+
+        /* --- BACK TO HOME BUTTON --- */
+        .btn-back {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.2rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            transition: var(--transition);
+        }
+
+        .btn-back svg {
+            width: 18px;
+            height: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-back:hover {
+            background-color: #ffffff;
+            color: #0f172a;
+            border-color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-back:hover svg {
+            transform: translateX(-4px);
+        }
+
+        /* --- LAYOUT --- */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2.5rem;
+        }
+
+        /* --- NAVIGATION SIDEBAR --- */
+        .sidebar {
+            position: sticky;
+            top: 2rem;
+            height: fit-content;
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: fadeIn 0.8s 0.2s forwards ease-out;
+        }
+
+        .sidebar h3 {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 0.6rem 0.8rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            color: var(--primary-color);
+            background-color: var(--primary-light);
+            transform: translateX(4px);
+        }
+
+        /* --- CONTENT & ACCORDIONS --- */
+        .content {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.8s 0.4s forwards ease-out;
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            margin-bottom: 1.25rem;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .section-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            border-color: #cbd5e1;
+        }
+
+        .section-header {
+            width: 100%;
+            padding: 1.5rem;
+            background: none;
+            border: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .section-header .icon {
+            width: 24px;
+            height: 24px;
+            transition: transform 0.3s ease;
+        }
+
+        .section-card.active .icon {
+            transform: rotate(180deg);
+        }
+
+        .section-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-in-out, padding 0.3s ease;
+            padding: 0 1.5rem;
+            color: #4b5563;
+        }
+
+        .section-card.active .section-body {
+            max-height: 500px;
+            padding: 0 1.5rem 1.5rem 1.5rem;
+        }
+
+        .section-body p {
+            margin-bottom: 0.75rem;
+        }
+
+        .section-body ul {
+            margin-left: 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        /* --- FOOTER CTA --- */
+        .footer-cta {
+            text-align: center;
+            margin-top: 3rem;
+            margin-bottom: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.8rem;
+            background-color: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .footer-btn:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translate(0);
+            }
+        }
+
+        /* --- RESPONSIVE DESIGN --- */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+
+            .btn-back {
+                position: static;
+                margin-bottom: 1.5rem;
+            }
+
+            .header {
+                padding: 2.5rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <!-- Top Back Button -->
+        <a href="index.html" class="btn-back">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            Back to Home
+        </a>
+        <h1>Terms & Conditions</h1>
+        <p>Last updated: August 2026 • Please read these terms carefully before shopping with us.</p>
+    </header>
+
+    <div class="container">
+        <!-- Quick Navigation -->
+        <nav class="sidebar">
+            <h3>Quick Navigation</h3>
+            <ul>
+                <li><a href="#purchases" class="nav-link active">Purchases & Pricing</a></li>
+                <li><a href="#shipping" class="nav-link">Shipping & Delivery</a></li>
+                <li><a href="#returns" class="nav-link">Returns & Refunds</a></li>
+                <li><a href="#accounts" class="nav-link">User Accounts</a></li>
+                <li><a href="#ip" class="nav-link">Intellectual Property</a></li>
+                <li><a href="#liability" class="nav-link">Limitation of Liability</a></li>
+                <li><a href="#law" class="nav-link">Governing Law</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="content">
+
+            <!-- Purchases and Pricing -->
+            <div class="section-card active" id="purchases">
+                <button class="section-header">
+                    <span>1. Purchases and Pricing</span>
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="19 9l-7 7-7-7"></path></svg>
+                </button>
+                <div class="section-body">
+                    <p>By placing an order on our store, you are offering to purchase a product subject to these terms. All orders are subject to availability and confirmation of the order price.</p>
+                    <ul>
+                        <li><strong>Order Acceptance:</strong> We reserve the right to accept or decline your order at any time after receipt.</li>
+                        <li><strong>Payment Rules:</strong> Goods will not be dispatched until payment has been authorized and processed.</li>
+                        <li><strong>Pricing Errors:</strong> In the event a product is listed at an incorrect price due to a typographical or system error, we reserve the right to cancel any orders placed for that item.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Shipping and Delivery -->
+            <div class="section-card" id="shipping">
+                <button class="section-header">
+                    <span>2. Shipping and Delivery</span>
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="19 9l-7 7-7-7"></path></svg>
+                </button>
+                <div class="section-body">
+                    <p>Estimated delivery timeframes are provided at checkout. While we aim to dispatch goods promptly, delays can occur due to unforeseen logistics issues.</p>
+                    <ul>
+                        <li><strong>Fees:</strong> Shipping costs are calculated at checkout based on weight, dimensions, and destination.</li>
+                        <li><strong>Transfer of Ownership:</strong> Risk of loss and title for items purchased pass to you upon our delivery of the package to the carrier.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Returns and Refunds -->
+            <div class="section-card" id="returns">
+                <button class="section-header">
+                    <span>3. Returns and Refunds</span>
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="19 9l-7 7-7-7"></path></svg>
+                </button>
+                <div class="section-body">
+                    <p>We want you to love your purchase. If you are not satisfied, our return policy covers your purchase under the following conditions:</p>
+                    <ul>
+                        <li><strong>Time Window:</strong> Items must be returned within 30 days of original receipt.</li>
+                        <li><strong>Item Condition:</strong> Returned items must be unworn, unwashed, and in their original packaging with tags attached.</li>
+                        <li><strong>Process:</strong> To initiate a refund or exchange, please submit a request through our Support Portal. Refunds are issued back to the original payment method.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- User Accounts -->
+            <div class="section-card" id="accounts">
+                <button class="section-header">
+                    <span>4. User Accounts</span>
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="19 9l-7 7-7-7"></path></svg>
+                </button>
+                <div class="section-body">
+                    <p>When creating an account on our platform, you agree to provide accurate and complete information.</p>
+                    <ul>
+                        <li><strong>Account Security:</strong> You are responsible for safeguarding your password and for any activities or actions under your account.</li>
+                        <li><strong>Termination:</strong> We reserve the right to suspend or terminate accounts that breach these terms or engage in fraudulent activities without prior notice.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Intellectual Property -->
+            <div class="section-card" id="ip">
+                <button class="section-header">
+                    <span>5. Intellectual Property</span>
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="19 9l-7 7-7-7"></path></svg>
+                </button>
+                <div class="section-body">
+                    <p>All content included on this site—including text, graphics, logos, product photos, audio clips, and software—is the property of our store or its content suppliers and is protected by international copyright laws.</p>
+                    <p>You may not copy, reproduce, modify, or distribute any material from this site without our express written permission.</p>
+                </div>
+            </div>
+
+            <!-- Limitation of Liability -->
+            <div class="section-card" id="liability">
+                <button class="section-header">
+                    <span>6. Limitation of Liability</span>
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="19 9l-7 7-7-7"></path></svg>
+                </button>
+                <div class="section-body">
+                    <p>To the fullest extent permitted by law, our business shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including loss of profits, data, or goodwill, arising out of:</p>
+                    <ul>
+                        <li>Your access to or use of (or inability to access or use) our service.</li>
+                        <li>Unforeseen technical outages, errors, or security vulnerabilities on the platform.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Governing Law -->
+            <div class="section-card" id="law">
+                <button class="section-header">
+                    <span>7. Governing Law</span>
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="19 9l-7 7-7-7"></path></svg>
+                </button>
+                <div class="section-body">
+                    <p>These Terms & Conditions and any separate agreements shall be governed by and construed in accordance with the laws of your state/country, without regard to its conflict of law principles.</p>
+                </div>
+            </div>
+
+            <!-- Bottom Return Button -->
+            <div class="footer-cta">
+                <a href="index.html" class="footer-btn">
+                    Return to Store
+                </a>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Interactive JavaScript -->
+    <script>
+        // --- ACCORDION FUNCTIONALITY ---
+        const cards = document.querySelectorAll('.section-card');
+
+        cards.forEach(card => {
+            const header = card.querySelector('.section-header');
+            header.addEventListener('click', () => {
+                card.classList.toggle('active');
+            });
+        });
+
+        // --- SIDEBAR SCROLL SPY ---
+        const navLinks = document.querySelectorAll('.nav-link');
+        
+        window.addEventListener('scroll', () => {
+            let currentSection = '';
+
+            cards.forEach(card => {
+                const sectionTop = card.offsetTop;
+                if (pageYOffset >= (sectionTop - 150)) {
+                    currentSection = card.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${currentSection}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
