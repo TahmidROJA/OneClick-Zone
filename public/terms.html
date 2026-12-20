@@ -1,447 +1,479 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Terms & Conditions | Your Store</title>
-    <style>
-        /* --- CSS VARIABLES & BASE STYLES --- */
-        :root {
-            --primary-color: #2563eb;
-            --primary-light: #eff6ff;
-            --text-main: #1f2937;
-            --text-muted: #6b7280;
-            --bg-color: #f8fafc;
-            --card-bg: #ffffff;
-            --border-color: #e2e8f0;
-            --radius: 12px;
-            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Wear | OneClick Zone — Emerald Eclipse Clothing Co.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          }
         }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Dark Emerald Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050e0b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #123026;
+      border-radius: 9999px;
+      border: 1px solid rgba(45, 212, 159, 0.2);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #1a4637;
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+    /* High-Contrast Glassmorphic Emerald Card */
+    .emerald-glass {
+      background: rgba(11, 28, 22, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(45, 212, 159, 0.16);
+      box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.78), inset 0 1px 0 0 rgba(110, 231, 183, 0.08);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    }
 
-        html {
-            scroll-behavior: smooth;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            color: var(--text-main);
-            background-color: var(--bg-color);
-            line-height: 1.6;
-        }
+    .emerald-glass:hover {
+      border-color: rgba(45, 212, 159, 0.34);
+      box-shadow: 0 24px 50px -14px rgba(0, 0, 0, 0.85), 0 0 24px -6px rgba(16, 185, 129, 0.16), inset 0 1px 0 0 rgba(110, 231, 183, 0.14);
+    }
 
-        /* --- HEADER & NAVIGATION --- */
-        .header {
-            position: relative;
-            background: linear-gradient(135deg, #1e293b, #0f172a);
-            color: white;
-            padding: 4.5rem 1.5rem 4rem 1.5rem;
-            text-align: center;
-            opacity: 0;
-            transform: translateY(-20px);
-            animation: fadeIn 0.8s forwards ease-out;
-        }
-
-        .header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .header p {
-            color: #94a3b8;
-            font-size: 1rem;
-        }
-
-        /* --- BACK TO HOME BUTTON --- */
-        .btn-back {
-            position: absolute;
-            top: 1.5rem;
-            left: 1.5rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.6rem 1.2rem;
-            background-color: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 0.9rem;
-            border-radius: 50px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(8px);
-            transition: var(--transition);
-        }
-
-        .btn-back svg {
-            width: 18px;
-            height: 18px;
-            transition: transform 0.3s ease;
-        }
-
-        .btn-back:hover {
-            background-color: #ffffff;
-            color: #0f172a;
-            border-color: #ffffff;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
-
-        .btn-back:hover svg {
-            transform: translateX(-4px);
-        }
-
-        /* --- LAYOUT --- */
-        .container {
-            max-width: 1200px;
-            margin: 2rem auto;
-            padding: 0 1.5rem;
-            display: grid;
-            grid-template-columns: 280px 1fr;
-            gap: 2.5rem;
-        }
-
-        /* --- NAVIGATION SIDEBAR --- */
-        .sidebar {
-            position: sticky;
-            top: 2rem;
-            height: fit-content;
-            background: var(--card-bg);
-            padding: 1.5rem;
-            border-radius: var(--radius);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-            opacity: 0;
-            transform: translateX(-20px);
-            animation: fadeIn 0.8s 0.2s forwards ease-out;
-        }
-
-        .sidebar h3 {
-            font-size: 0.875rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-            margin-bottom: 1rem;
-        }
-
-        .sidebar ul {
-            list-style: none;
-        }
-
-        .sidebar a {
-            display: block;
-            padding: 0.6rem 0.8rem;
-            color: var(--text-muted);
-            text-decoration: none;
-            border-radius: 6px;
-            font-weight: 500;
-            transition: var(--transition);
-        }
-
-        .sidebar a:hover, .sidebar a.active {
-            color: var(--primary-color);
-            background-color: var(--primary-light);
-            transform: translateX(4px);
-        }
-
-        /* --- CONTENT & ACCORDIONS --- */
-        .content {
-            opacity: 0;
-            transform: translateY(20px);
-            animation: fadeIn 0.8s 0.4s forwards ease-out;
-        }
-
-        .section-card {
-            background: var(--card-bg);
-            border-radius: var(--radius);
-            margin-bottom: 1.25rem;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-            overflow: hidden;
-            transition: var(--transition);
-        }
-
-        .section-card:hover {
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
-            border-color: #cbd5e1;
-        }
-
-        .section-header {
-            width: 100%;
-            padding: 1.5rem;
-            background: none;
-            border: none;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: var(--text-main);
-            cursor: pointer;
-            text-align: left;
-        }
-
-        .section-header .icon {
-            width: 24px;
-            height: 24px;
-            transition: transform 0.3s ease;
-        }
-
-        .section-card.active .icon {
-            transform: rotate(180deg);
-        }
-
-        .section-body {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.4s ease-in-out, padding 0.3s ease;
-            padding: 0 1.5rem;
-            color: #4b5563;
-        }
-
-        .section-card.active .section-body {
-            max-height: 500px;
-            padding: 0 1.5rem 1.5rem 1.5rem;
-        }
-
-        .section-body p {
-            margin-bottom: 0.75rem;
-        }
-
-        .section-body ul {
-            margin-left: 1.25rem;
-            margin-bottom: 0.75rem;
-        }
-
-        /* --- FOOTER CTA --- */
-        .footer-cta {
-            text-align: center;
-            margin-top: 3rem;
-            margin-bottom: 2rem;
-            padding-top: 2rem;
-            border-top: 1px solid var(--border-color);
-        }
-
-        .footer-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.8rem 1.8rem;
-            background-color: var(--primary-color);
-            color: white;
-            text-decoration: none;
-            font-weight: 600;
-            border-radius: 8px;
-            transition: var(--transition);
-        }
-
-        .footer-btn:hover {
-            background-color: #1d4ed8;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-        }
-
-        /* --- ANIMATIONS --- */
-        @keyframes fadeIn {
-            to {
-                opacity: 1;
-                transform: translate(0);
-            }
-        }
-
-        /* --- RESPONSIVE DESIGN --- */
-        @media (max-width: 768px) {
-            .container {
-                grid-template-columns: 1fr;
-            }
-            
-            .sidebar {
-                display: none;
-            }
-
-            .btn-back {
-                position: static;
-                margin-bottom: 1.5rem;
-            }
-
-            .header {
-                padding: 2.5rem 1.5rem;
-            }
-        }
-    </style>
+    /* Subtle Mint Status Pulse */
+    @keyframes mintPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; box-shadow: 0 0 10px #34d399; }
+      50% { transform: scale(1.25); opacity: 1; box-shadow: 0 0 18px #6ee7b7; }
+    }
+    .mint-pulse {
+      animation: mintPulse 3s ease-in-out infinite;
+    }
+  </style>
 </head>
-<body>
+<body class="bg-[#050e0b] text-slate-200 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
 
-    <header class="header">
-        <!-- Top Back Button -->
-        <a href="index.html" class="btn-back">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-            Back to Home
-        </a>
-        <h1>Terms & Conditions</h1>
-        <p>Last updated: August 2026 • Please read these terms carefully before shopping with us.</p>
-    </header>
+  <!-- Full-Viewport Animated Emerald Aurora, Grid & Orbital Arc Canvas -->
+  <canvas id="emerald-bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
-    <div class="container">
-        <!-- Quick Navigation -->
-        <nav class="sidebar">
-            <h3>Quick Navigation</h3>
-            <ul>
-                <li><a href="#purchases" class="nav-link active">Purchases & Pricing</a></li>
-                <li><a href="#shipping" class="nav-link">Shipping & Delivery</a></li>
-                <li><a href="#returns" class="nav-link">Returns & Refunds</a></li>
-                <li><a href="#accounts" class="nav-link">User Accounts</a></li>
-                <li><a href="#ip" class="nav-link">Intellectual Property</a></li>
-                <li><a href="#liability" class="nav-link">Limitation of Liability</a></li>
-                <li><a href="#law" class="nav-link">Governing Law</a></li>
-            </ul>
-        </nav>
+  <!-- Subtle Radial Vignette for Crisp Typography Contrast -->
+  <div class="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(4,10,8,0.68)_100%)]"></div>
 
-        <!-- Main Content -->
-        <main class="content">
+  <!-- Minimal Top Header Bar -->
+  <header class="sticky top-0 z-40 border-b border-emerald-500/15 bg-[#050e0b]/80 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Brand Logo (Left) -->
+      <a href="index.html" class="flex items-center gap-2.5 group">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-700 p-[1.5px] shadow-md shadow-emerald-950/60 group-hover:shadow-emerald-500/30 transition-all">
+          <div class="w-full h-full bg-[#071611] rounded-[6.5px] flex items-center justify-center">
+            <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="8" stroke-dasharray="36 10" />
+              <circle cx="15" cy="9" r="2.2" fill="#34d399" stroke="none" />
+            </svg>
+          </div>
+        </div>
+        <span class="font-display font-bold text-base sm:text-lg tracking-tight text-emerald-300 group-hover:text-emerald-200 transition-colors">
+          OneClick Zone
+        </span>
+      </a>
 
-            <!-- Purchases and Pricing -->
-            <div class="section-card active" id="purchases">
-                <button class="section-header">
-                    <span>1. Purchases and Pricing</span>
-                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="19 9l-7 7-7-7"></path></svg>
-                </button>
-                <div class="section-body">
-                    <p>By placing an order on our store, you are offering to purchase a product subject to these terms. All orders are subject to availability and confirmation of the order price.</p>
-                    <ul>
-                        <li><strong>Order Acceptance:</strong> We reserve the right to accept or decline your order at any time after receipt.</li>
-                        <li><strong>Payment Rules:</strong> Goods will not be dispatched until payment has been authorized and processed.</li>
-                        <li><strong>Pricing Errors:</strong> In the event a product is listed at an incorrect price due to a typographical or system error, we reserve the right to cancel any orders placed for that item.</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Shipping and Delivery -->
-            <div class="section-card" id="shipping">
-                <button class="section-header">
-                    <span>2. Shipping and Delivery</span>
-                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="19 9l-7 7-7-7"></path></svg>
-                </button>
-                <div class="section-body">
-                    <p>Estimated delivery timeframes are provided at checkout. While we aim to dispatch goods promptly, delays can occur due to unforeseen logistics issues.</p>
-                    <ul>
-                        <li><strong>Fees:</strong> Shipping costs are calculated at checkout based on weight, dimensions, and destination.</li>
-                        <li><strong>Transfer of Ownership:</strong> Risk of loss and title for items purchased pass to you upon our delivery of the package to the carrier.</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Returns and Refunds -->
-            <div class="section-card" id="returns">
-                <button class="section-header">
-                    <span>3. Returns and Refunds</span>
-                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="19 9l-7 7-7-7"></path></svg>
-                </button>
-                <div class="section-body">
-                    <p>We want you to love your purchase. If you are not satisfied, our return policy covers your purchase under the following conditions:</p>
-                    <ul>
-                        <li><strong>Time Window:</strong> Items must be returned within 30 days of original receipt.</li>
-                        <li><strong>Item Condition:</strong> Returned items must be unworn, unwashed, and in their original packaging with tags attached.</li>
-                        <li><strong>Process:</strong> To initiate a refund or exchange, please submit a request through our Support Portal. Refunds are issued back to the original payment method.</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- User Accounts -->
-            <div class="section-card" id="accounts">
-                <button class="section-header">
-                    <span>4. User Accounts</span>
-                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="19 9l-7 7-7-7"></path></svg>
-                </button>
-                <div class="section-body">
-                    <p>When creating an account on our platform, you agree to provide accurate and complete information.</p>
-                    <ul>
-                        <li><strong>Account Security:</strong> You are responsible for safeguarding your password and for any activities or actions under your account.</li>
-                        <li><strong>Termination:</strong> We reserve the right to suspend or terminate accounts that breach these terms or engage in fraudulent activities without prior notice.</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Intellectual Property -->
-            <div class="section-card" id="ip">
-                <button class="section-header">
-                    <span>5. Intellectual Property</span>
-                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="19 9l-7 7-7-7"></path></svg>
-                </button>
-                <div class="section-body">
-                    <p>All content included on this site—including text, graphics, logos, product photos, audio clips, and software—is the property of our store or its content suppliers and is protected by international copyright laws.</p>
-                    <p>You may not copy, reproduce, modify, or distribute any material from this site without our express written permission.</p>
-                </div>
-            </div>
-
-            <!-- Limitation of Liability -->
-            <div class="section-card" id="liability">
-                <button class="section-header">
-                    <span>6. Limitation of Liability</span>
-                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="19 9l-7 7-7-7"></path></svg>
-                </button>
-                <div class="section-body">
-                    <p>To the fullest extent permitted by law, our business shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including loss of profits, data, or goodwill, arising out of:</p>
-                    <ul>
-                        <li>Your access to or use of (or inability to access or use) our service.</li>
-                        <li>Unforeseen technical outages, errors, or security vulnerabilities on the platform.</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Governing Law -->
-            <div class="section-card" id="law">
-                <button class="section-header">
-                    <span>7. Governing Law</span>
-                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="19 9l-7 7-7-7"></path></svg>
-                </button>
-                <div class="section-body">
-                    <p>These Terms & Conditions and any separate agreements shall be governed by and construed in accordance with the laws of your state/country, without regard to its conflict of law principles.</p>
-                </div>
-            </div>
-
-            <!-- Bottom Return Button -->
-            <div class="footer-cta">
-                <a href="index.html" class="footer-btn">
-                    Return to Store
-                </a>
-            </div>
-
-        </main>
+      <!-- Back to Store Link (Right) -->
+      <a href="index.html" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 hover:text-white border border-emerald-500/25 transition-all">
+        <span>← Back to Store</span>
+      </a>
     </div>
+  </header>
 
-    <!-- Interactive JavaScript -->
-    <script>
-        // --- ACCORDION FUNCTIONALITY ---
-        const cards = document.querySelectorAll('.section-card');
+  <!-- Main Focused Terms of Wear Content -->
+  <main class="relative z-10 flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
 
-        cards.forEach(card => {
-            const header = card.querySelector('.section-header');
-            header.addEventListener('click', () => {
-                card.classList.toggle('active');
-            });
+    <!-- Centered Editorial Header -->
+    <section class="emerald-glass rounded-2xl p-6 sm:p-10 mb-8 text-center relative overflow-hidden">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/25 mb-4">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 mint-pulse"></span>
+        <span class="text-[11px] font-semibold uppercase tracking-widest text-emerald-300">
+          Emerald Eclipse Clothing Co.
+        </span>
+      </div>
+
+      <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white mb-3">
+        Terms of <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-emerald-400">Wear</span>
+      </h1>
+
+      <p class="text-slate-300/90 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-6">
+        Welcome to <strong class="text-white font-semibold">OneClick Zone</strong>. By exploring our lookbooks, claiming limited pieces, or placing an order with <strong class="text-emerald-300 font-medium">Emerald Eclipse Clothing Co.</strong>, you agree to step into our wardrobe ecosystem under the terms below.
+      </p>
+
+      <!-- Metadata & Verification Badges -->
+      <div class="flex flex-wrap items-center justify-center gap-3 text-xs">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#06120e]/85 border border-emerald-500/20 text-slate-300">
+          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          Last Updated: <strong class="text-emerald-200 font-semibold">November 2026</strong>
+        </span>
+
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 font-semibold">
+          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          BDT (৳) &amp; Click20 Verified
+        </span>
+      </div>
+    </section>
+
+    <!-- 9 Glassmorphic Terms of Wear Clauses -->
+    <div class="space-y-5">
+
+      <!-- 01. The Collection & Product Representation -->
+      <article class="emerald-glass rounded-2xl p-6 sm:p-7">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">01 • Craft &amp; Silhouette</span>
+          <span class="text-[11px] font-medium text-emerald-300/80">Apparel &amp; WallMate</span>
+        </div>
+        <h2 class="font-display text-lg sm:text-xl font-bold text-white mb-2.5">
+          The Collection &amp; Product Representation
+        </h2>
+        <p class="text-slate-300 text-sm leading-relaxed mb-3">
+          Every garment, streetwear silhouette, and <strong class="text-white">WallMate</strong> studio edition showcased on <strong class="text-emerald-300">OneClick Zone</strong> is crafted with precision. While we calibrate our editorial photography to display true colors, prints, and fabric drape accurately, individual screen resolutions and ambient lighting may cause minor visual variations.
+        </p>
+        <p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
+          All pieces are produced in curated drops and remain subject to availability. We reserve the right to limit quantities per order or discontinue designs without prior notice.
+        </p>
+      </article>
+
+      <!-- 02. Orders, BDT Pricing & Click20 Discounts -->
+      <article class="emerald-glass rounded-2xl p-6 sm:p-7">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">02 • Valuation &amp; Perks</span>
+          <span class="px-2 py-0.5 rounded bg-amber-400/10 border border-amber-400/25 text-[11px] font-semibold text-amber-300">BDT (৳)</span>
+        </div>
+        <h2 class="font-display text-lg sm:text-xl font-bold text-white mb-2.5">
+          Orders, BDT Pricing &amp; Click20 Member Discounts
+        </h2>
+        <p class="text-slate-300 text-sm leading-relaxed mb-3">
+          All retail prices across <strong class="text-white">OneClick Zone</strong> are listed in <strong class="text-emerald-300">Bangladeshi Taka (BDT ৳)</strong> and exclude regional shipping charges unless explicitly stated at checkout.
+        </p>
+        <ul class="space-y-2 text-xs sm:text-sm text-slate-300">
+          <li class="flex items-start gap-2.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
+            <span><strong class="text-white">Order Acceptance:</strong> An order confirmation notice acknowledges receipt of your request, not final dispatch acceptance. We reserve the right to cancel or adjust orders due to stock discrepancies, pricing errors, or security verification flags.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-300 mt-2 shrink-0"></span>
+            <span><strong class="text-amber-300">Click20 Promo Terms:</strong> Member discount codes such as <code class="text-amber-200 font-semibold">Click20</code> (20% off qualifying retail items) apply strictly during active promotional windows, cannot be stacked with other vouchers, and hold no cash value.</span>
+          </li>
+        </ul>
+      </article>
+
+      <!-- 03. Shipping & Delivery Across Bangladesh -->
+      <article id="dispatch" class="emerald-glass rounded-2xl p-6 sm:p-7">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">03 • Dispatch Logistics</span>
+          <span class="text-[11px] font-medium text-emerald-300/80">Bangladesh Delivery</span>
+        </div>
+        <h2 class="font-display text-lg sm:text-xl font-bold text-white mb-2.5">
+          Shipping &amp; Delivery Across Bangladesh
+        </h2>
+        <p class="text-slate-300 text-sm leading-relaxed mb-3">
+          We deliver nationwide across <strong class="text-emerald-300">Bangladesh</strong> (inside Dhaka Metro and all outer districts) through verified courier partners. Once your package leaves the <strong class="text-white">Emerald Eclipse Clothing Co.</strong> studio, transit timelines are estimates and may be affected by weather conditions, public holidays, or carrier disruptions.
+        </p>
+        <p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
+          Ownership and risk of loss transfer to you upon handoff to the courier. Please ensure your delivery address and active mobile number are entered accurately at checkout.
+        </p>
+      </article>
+
+      <!-- 04. Returns, Exchanges & Garment / WallMate Care -->
+      <article id="safety" class="emerald-glass rounded-2xl p-6 sm:p-7">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">04 • Preservation &amp; Safety</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/25 text-[11px] font-semibold text-emerald-300">14-Day Policy</span>
+        </div>
+        <h2 class="font-display text-lg sm:text-xl font-bold text-white mb-2.5">
+          Returns, Exchanges &amp; Product Care
+        </h2>
+        <p class="text-slate-300 text-sm leading-relaxed mb-3">
+          If a garment fit or piece isn't quite right, we accept return or size exchange requests within <strong class="text-emerald-300">14 days of delivery</strong> provided all condition standards are met:
+        </p>
+        <ul class="space-y-2 text-xs sm:text-sm text-slate-300">
+          <li class="flex items-start gap-2.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
+            <span><strong class="text-white">Unworn &amp; Intact:</strong> Apparel must be unworn, unwashed, free of perfume or makeup marks, with original tags intact. <strong class="text-white">WallMate</strong> pieces must remain unmounted in their protective studio packaging.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
+            <span><strong class="text-white">Care Instructions:</strong> Follow interior wash labels for apparel and dry-surface mounting guidelines for WallMate editions. Damage from improper washing, heat, or mishandling is ineligible for refund or replacement.</span>
+          </li>
+        </ul>
+      </article>
+
+      <!-- 05. Intellectual Property & Brand Aesthetic -->
+      <article class="emerald-glass rounded-2xl p-6 sm:p-7">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">05 • Creative Ownership</span>
+          <span class="text-[11px] font-medium text-emerald-300/80">© Emerald Eclipse</span>
+        </div>
+        <h2 class="font-display text-lg sm:text-xl font-bold text-white mb-2.5">
+          Intellectual Property &amp; Brand Aesthetic
+        </h2>
+        <p class="text-slate-300 text-sm leading-relaxed">
+          All garment patterns, original WallMate illustrations, editorial photography, logos, typography, and digital layouts on <strong class="text-white">OneClick Zone</strong> are the exclusive intellectual property of <strong class="text-emerald-300">Emerald Eclipse Clothing Co.</strong> You are welcome to share our imagery on personal social channels with clear brand credit, while unauthorized commercial reproduction or counterfeit replication is strictly prohibited.
+        </p>
+      </article>
+
+      <!-- 06. User Conduct & Community -->
+      <article class="emerald-glass rounded-2xl p-6 sm:p-7">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">06 • Community Standards</span>
+          <span class="text-[11px] font-medium text-emerald-300/80">Ratings &amp; Gallery</span>
+        </div>
+        <h2 class="font-display text-lg sm:text-xl font-bold text-white mb-2.5">
+          User Conduct &amp; Community Showcases
+        </h2>
+        <p class="text-slate-300 text-sm leading-relaxed">
+          We value authentic fit reviews, product ratings, and tagged community photos. By submitting reviews or tagging <strong class="text-emerald-300">@OneClickZone</strong>, you grant <strong class="text-white">Emerald Eclipse Clothing Co.</strong> a non-exclusive, royalty-free right to feature your showcase across our website and lookbooks. Content that is abusive, fraudulent, or infringes third-party rights will be removed.
+        </p>
+      </article>
+
+      <!-- 07. Limitation of Liability -->
+      <article class="emerald-glass rounded-2xl p-6 sm:p-7">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">07 • Risk &amp; Scope</span>
+          <span class="text-[11px] font-medium text-emerald-300/80">Consumer Protection</span>
+        </div>
+        <h2 class="font-display text-lg sm:text-xl font-bold text-white mb-2.5">
+          Limitation of Liability
+        </h2>
+        <p class="text-slate-300 text-sm leading-relaxed">
+          To the fullest extent permitted by applicable law, <strong class="text-white">Emerald Eclipse Clothing Co.</strong> shall not be liable for any indirect, incidental, or consequential damages arising from the use of <strong class="text-emerald-300">OneClick Zone</strong> or our products. Our total aggregate liability for any verified claim shall not exceed the purchase price paid for the specific item in question.
+        </p>
+      </article>
+
+      <!-- 08. Governing Law of Bangladesh -->
+      <article class="emerald-glass rounded-2xl p-6 sm:p-7">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">08 • Jurisdiction</span>
+          <span class="text-[11px] font-medium text-emerald-300/80">Bangladesh</span>
+        </div>
+        <h2 class="font-display text-lg sm:text-xl font-bold text-white mb-2.5">
+          Governing Law of Bangladesh
+        </h2>
+        <p class="text-slate-300 text-sm leading-relaxed">
+          These Terms of Wear and any separate agreements through which we provide garments, WallMate pieces, or services shall be governed by and construed in accordance with the laws of <strong class="text-emerald-300">Bangladesh</strong>, without regard to conflict of law principles.
+        </p>
+      </article>
+
+      <!-- 09. Updates to These Terms -->
+      <article class="emerald-glass rounded-2xl p-6 sm:p-7">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">09 • Seasonal Revisions</span>
+          <span class="text-[11px] font-medium text-emerald-300/80">Active Protocol</span>
+        </div>
+        <h2 class="font-display text-lg sm:text-xl font-bold text-white mb-2.5">
+          Updates to These Terms
+        </h2>
+        <p class="text-slate-300 text-sm leading-relaxed">
+          Fashion evolves each season, and our studio standards evolve with it. We reserve the right to update or refine these Terms of Wear at any time. Revisions take effect immediately upon posting to this page, and continued use of <strong class="text-white">OneClick Zone</strong> constitutes acceptance of the updated terms.
+        </p>
+      </article>
+
+    </div>
+  </main>
+
+  <!-- Minimal Bottom Bar Matching Reference Screenshot -->
+  <footer class="relative z-10 border-t border-emerald-500/15 bg-[#050e0b]/90 backdrop-blur-md mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div>
+        © 2026 <span class="text-slate-300 font-medium">Emerald Eclipse Clothing Co.</span> All rights reserved.
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="terms.html" class="text-emerald-400 font-semibold hover:text-emerald-300 transition-colors">Terms of Wear</a>
+        <a href="#safety" class="hover:text-emerald-300 transition-colors">Safety Certification</a>
+        <a href="#dispatch" class="hover:text-emerald-300 transition-colors">Dispatch Logistics</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Animated Emerald Grid, Flowing Aurora Waves & Orbital Arcs Engine -->
+  <script>
+    (function initEmeraldBackground() {
+      const canvas = document.getElementById('emerald-bg-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let width = 0;
+      let height = 0;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Orbiting glowing mint particles
+      const particles = Array.from({ length: 28 }, (_, i) => ({
+        angle: (i / 28) * Math.PI * 2,
+        radiusFactor: 0.16 + (i % 5) * 0.085,
+        speed: (i % 2 === 0 ? 1 : -1) * (0.0008 + (i % 4) * 0.00035),
+        size: i % 7 === 0 ? 3.2 : 1.5 + (i % 3) * 0.5,
+        alpha: 0.35 + (i % 5) * 0.12
+      }));
+
+      let time = 0;
+
+      // 1. Subtle Dark Emerald Grid
+      function drawGrid() {
+        const gridSize = 68;
+        ctx.strokeStyle = 'rgba(20, 83, 62, 0.16)';
+        ctx.lineWidth = 1;
+
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += gridSize) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+        }
+        for (let y = 0; y <= height; y += gridSize) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+        }
+        ctx.stroke();
+      }
+
+      // 2. Flowing Translucent Emerald Aurora Waves
+      function drawAuroraWaves(t) {
+        const ribbons = [
+          { baseY: 0.52, amp: 85, freq: 0.0016, speed: 0.45, thick: 210, color1: 'rgba(6, 78, 59, 0.0)', color2: 'rgba(16, 185, 129, 0.16)' },
+          { baseY: 0.58, amp: 105, freq: 0.0013, speed: -0.35, thick: 260, color1: 'rgba(4, 47, 36, 0.0)', color2: 'rgba(52, 211, 153, 0.13)' },
+          { baseY: 0.42, amp: 70, freq: 0.0020, speed: 0.28, thick: 170, color1: 'rgba(6, 95, 70, 0.0)', color2: 'rgba(110, 231, 183, 0.10)' }
+        ];
+
+        ribbons.forEach((r, idx) => {
+          ctx.save();
+          ctx.beginPath();
+          const steps = 40;
+          const stepX = width / steps;
+
+          for (let i = 0; i <= steps; i++) {
+            const x = i * stepX;
+            const diagonalShift = (x - width * 0.5) * -0.22;
+            const wave = Math.sin(x * r.freq + t * r.speed + idx) * r.amp
+                       + Math.cos(x * r.freq * 0.6 - t * r.speed * 0.8) * (r.amp * 0.45);
+            const y = height * r.baseY + diagonalShift + wave - r.thick * 0.5;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+
+          for (let i = steps; i >= 0; i--) {
+            const x = i * stepX;
+            const diagonalShift = (x - width * 0.5) * -0.22;
+            const wave = Math.sin(x * r.freq + t * r.speed + idx + 0.5) * r.amp
+                       + Math.cos(x * r.freq * 0.6 - t * r.speed * 0.8) * (r.amp * 0.45);
+            const y = height * r.baseY + diagonalShift + wave + r.thick * 0.5;
+            ctx.lineTo(x, y);
+          }
+
+          ctx.closePath();
+
+          const grad = ctx.createLinearGradient(0, height * 0.2, width, height * 0.85);
+          grad.addColorStop(0, r.color1);
+          grad.addColorStop(0.5, r.color2);
+          grad.addColorStop(1, r.color1);
+
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(110, 231, 183, 0.11)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      // 3. Rotating Dotted Orbital Arcs & Glowing Mint Orbs
+      function drawOrbitalArcs(t) {
+        const cx = width * 0.54;
+        const cy = height * 0.52;
+        const minDim = Math.min(width, height);
+
+        const rings = [
+          { r: minDim * 0.22, dash: [4, 14], rot: t * 0.08, alpha: 0.22, width: 1.2 },
+          { r: minDim * 0.34, dash: [2, 18], rot: -t * 0.05, alpha: 0.28, width: 1.5 },
+          { r: minDim * 0.48, dash: [120, 60, 8, 60], rot: t * 0.035, alpha: 0.16, width: 1.2 }
+        ];
+
+        rings.forEach((ring) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(ring.rot);
+          ctx.beginPath();
+          ctx.setLineDash(ring.dash);
+          ctx.arc(0, 0, ring.r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(52, 211, 153, ${ring.alpha})`;
+          ctx.lineWidth = ring.width;
+          ctx.stroke();
+          ctx.restore();
         });
 
-        // --- SIDEBAR SCROLL SPY ---
-        const navLinks = document.querySelectorAll('.nav-link');
-        
-        window.addEventListener('scroll', () => {
-            let currentSection = '';
+        particles.forEach((p, idx) => {
+          p.angle += p.speed;
+          const orbitR = minDim * p.radiusFactor;
+          const px = cx + Math.cos(p.angle) * orbitR;
+          const py = cy + Math.sin(p.angle) * orbitR;
 
-            cards.forEach(card => {
-                const sectionTop = card.offsetTop;
-                if (pageYOffset >= (sectionTop - 150)) {
-                    currentSection = card.getAttribute('id');
-                }
-            });
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(px, py, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = idx === 0
+            ? 'rgba(167, 243, 208, 0.92)'
+            : `rgba(52, 211, 153, ${p.alpha})`;
 
-            navLinks.forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === `#${currentSection}`) {
-                    link.classList.add('active');
-                }
-            });
+          if (idx === 0 || p.size > 2.5) {
+            ctx.shadowColor = '#34d399';
+            ctx.shadowBlur = 14;
+          }
+          ctx.fill();
+          ctx.restore();
         });
-    </script>
+      }
+
+      function animate() {
+        time += 0.014;
+        ctx.clearRect(0, 0, width, height);
+
+        // Deep dark emerald-black background (#050e0b)
+        ctx.fillStyle = '#050e0b';
+        ctx.fillRect(0, 0, width, height);
+
+        drawGrid();
+        drawAuroraWaves(time);
+        drawOrbitalArcs(time);
+
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('load', animate);
+    })();
+  </script>
 </body>
 </html>

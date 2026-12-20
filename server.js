@@ -1,54 +1,68 @@
-// server.js
+// OneClick Zone server: static site + orders API (data stored in ./data/db.json)
 const express = require('express');
 const path = require('path');
+const crypto = require('crypto');
+const store = require('./store');
+
 const app = express();
 const PORT = process.env.PORT || 3000;
+const fs = require('fs');
+// Admin key: ADMIN_KEY env var, else a random key generated once and saved in data/admin-key.txt
+function loadAdminKey() {
+    if (process.env.ADMIN_KEY) return process.env.ADMIN_KEY.trim();
+    const dir = process.env.DATA_DIR || path.join(__dirname, 'data'), file = path.join(dir, 'admin-key.txt');
+    try { const k = fs.readFileSync(file, 'utf8').trim(); if (k) return k; } catch (e) { /* first run */ }
+    const k = crypto.randomBytes(6).toString('hex');
+    fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(file, k + '\n');
+    return k;
+}
+const ADMIN_KEY = loadAdminKey();
 
-app.use(express.json());
+// Allow the page to call this API when it is opened from another local port (e.g. VS Code Live Server)
+app.use((req, res, next) => {
+    const o = req.get('origin');
+    if (o && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) {
+        res.set({ 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'Content-Type, x-admin-key', 'Access-Control-Allow-Methods': 'GET,POST,PATCH,OPTIONS', Vary: 'Origin' });
+        if (req.method === 'OPTIONS') return res.sendStatus(204);
+    }
+    next();
+});
+app.use(express.json({ limit: '100kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Mock Database for 20 Children's Apparel Products
-const products = [
-    { id: 1, name: "Floral Summer Frock", category: "frocks", price: 1200, rating: 4.8, img: "frock1.jpg" },
-    { id: 2, name: "Classic Denim Shirt", category: "shirts", price: 1500, rating: 4.5, img: "shirt1.jpg" },
-    { id: 3, name: "Pastel Cotton Onesie", category: "baby-dress", price: 850, rating: 4.9, img: "baby1.jpg" },
-    { id: 4, name: "Striped Casual Tee", category: "tshirts", price: 650, rating: 4.3, img: "tee1.jpg" },
-    { id: 5, name: "Princess Tutu Dress", category: "frocks", price: 2200, rating: 5.0, img: "frock2.jpg" },
-    { id: 6, name: "Linen Button-Up", category: "shirts", price: 1600, rating: 4.6, img: "shirt2.jpg" },
-    { id: 7, name: "Organic Knit Romper", category: "baby-dress", price: 1100, rating: 4.7, img: "baby2.jpg" },
-    { id: 8, name: "Graphic Urban Tee", category: "tshirts", price: 700, rating: 4.4, img: "tee2.jpg" },
-    { id: 9, name: "Vintage Lace Frock", category: "frocks", price: 1950, rating: 4.8, img: "frock3.jpg" },
-    { id: 10, name: "Plaid Flannel Shirt", category: "shirts", price: 1400, rating: 4.2, img: "shirt3.jpg" },
-    { id: 11, name: "Cozy Fleece Sleepsuit", category: "baby-dress", price: 1350, rating: 4.9, img: "baby3.jpg" },
-    { id: 12, name: "Minimalist Pocket Tee", category: "tshirts", price: 600, rating: 4.1, img: "tee3.jpg" },
-    { id: 13, name: "Boho Tiered Frock", category: "frocks", price: 1750, rating: 4.6, img: "frock4.jpg" },
-    { id: 14, name: "Oxford Formal Shirt", category: "shirts", price: 1800, rating: 4.7, img: "shirt4.jpg" },
-    { id: 15, name: "Soft Muslin Swaddle Set", category: "baby-dress", price: 950, rating: 4.8, img: "baby4.jpg" },
-    { id: 16, name: "Tie-Dye Vibrant Tee", category: "tshirts", price: 750, rating: 4.5, img: "tee4.jpg" },
-    { id: 17, name: "Polka Dot Party Frock", category: "frocks", price: 2100, rating: 4.9, img: "frock5.jpg" },
-    { id: 18, name: "Hawaiian Resort Shirt", category: "shirts", price: 1300, rating: 4.4, img: "shirt5.jpg" },
-    { id: 19, name: "Newborn Velvet Overalls", category: "baby-dress", price: 1650, rating: 4.9, img: "baby5.jpg" },
-    { id: 20, name: "Active Sport Jersey", category: "tshirts", price: 800, rating: 4.6, img: "tee5.jpg" }
-];
+const isAdmin = req => {
+    const a = Buffer.from(String(req.get('x-admin-key') || '')), b = Buffer.from(ADMIN_KEY);
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+};
+const needAdmin = (req, res, next) => isAdmin(req) ? next() : res.status(401).json({ success: false, message: 'Admin key required' });
+const wrap = fn => (req, res) => {
+    try { res.json(fn(req, res)); }
+    catch (e) { res.status(e.status || 500).json({ success: false, message: e.status ? e.message : 'Server error' }); if (!e.status) console.error(e); }
+};
 
-// Staff Database
-const staffs = [
-    { id: 1, name: "Alex Mercer", role: "Store Manager", image: "staff1.jpg" },
-    { id: 2, name: "Sarah Jenkins", role: "Lead Stylist", image: "staff2.jpg" },
-    { id: 3, name: "David Koom", role: "Customer Support", image: "staff3.jpg" }
-];
+// Public: masked list of recent purchases (admins get full details)
+app.get('/api/orders', wrap(req => {
+    const admin = isAdmin(req);
+    return { success: true, admin, stages: store.STAGES, orders: store.list().slice(0, 100).map(o => admin ? o : store.publicView(o)) };
+}));
 
-// API Endpoints
-app.get('/api/products', (req, res) => res.json(products));
-app.get('/api/staffs', (req, res) => res.json(staffs));
+app.get('/api/orders/:id', wrap(req => {
+    const o = store.get(req.params.id);
+    if (!o) { const e = new Error('Order not found'); e.status = 404; throw e; }
+    return { success: true, stages: store.STAGES, order: isAdmin(req) ? o : store.publicView(o) };
+}));
 
-app.post('/api/checkout', (req, res) => {
-    const { items, paymentMethod } = req.body;
-    if (!items || items.length === 0) {
-        return res.status(400).json({ success: false, message: "Cart is empty" });
-    }
-    // Simulate gateway success
-    res.json({ success: true, transactionId: `TXN-${Math.floor(Math.random() * 900000) + 100000}` });
+app.post('/api/orders', wrap(req => {
+    const o = store.createOrder(req.body);
+    return { success: true, orderId: o.orderId, order: store.publicView(o) };
+}));
+
+// Admin only
+app.patch('/api/orders/:id/status', needAdmin, wrap(req => ({ success: true, order: store.updateStatus(String(req.params.id).toUpperCase(), req.body.status, req.body.note) })));
+app.get('/api/history', needAdmin, wrap(() => ({ success: true, history: store.history() })));
+app.get('/api/admin/check', needAdmin, (req, res) => res.json({ success: true }));
+
+app.listen(PORT, () => {
+    console.log(`OneClick Zone running on http://localhost:${PORT}`);
+    console.log(`\n>>> ADMIN KEY (type it in Orders page -> Admin login): ${ADMIN_KEY}\n`);
 });
-
-app.listen(PORT, () => console.log(`Server running smoothly on port ${PORT}`));
